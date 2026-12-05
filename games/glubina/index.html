@@ -297,14 +297,9 @@ body.narrow #loading .fs-hint{display:block;}
       </div>
 
       <div id="msg"></div>
-      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span></div>
+      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Веди игрока пальцем · Бур работает сам · II — пауза</span></div>
 
       <div class="controls">
-        <div class="dpad">
-          <button id="btn-left">◀</button>
-          <button id="btn-right">▶</button>
-        </div>
-        <button class="btn-drill" id="btn-drill">БУР</button>
         <button class="btn-pause" id="btn-pause">II</button>
       </div>
 
@@ -1041,7 +1036,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   if(id)$(id).classList.add('active');
 }
-function setPlaying(on){document.body.classList.toggle('playing',on);$('btn-drill').textContent=autoDrill?'ТУРБО':'БУР';$('btn-drill').className='btn-drill'+(autoDrill&&(input.Space||input[' '])?' turbo':'');}
+function setPlaying(on){document.body.classList.toggle('playing',on);}
 function updateTop(){
   $('top-best').textContent=stats.bestDepth;
   $('top-coins').textContent=coins;
@@ -1171,9 +1166,7 @@ function press(code,key,el){
   el.addEventListener('touchcancel',off,{passive:false});
   el.addEventListener('mousedown',on);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);
 }
-press('ArrowLeft','a',$('btn-left'));
-press('ArrowRight','d',$('btn-right'));
-press('Space',' ',$('btn-drill'));
+
 document.body.addEventListener('click',()=>{ensureAudio();if(soundOn)startMusic();$('game').focus();});
 
 /* ---------- кнопки ---------- */

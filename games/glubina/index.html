@@ -142,9 +142,8 @@ body:not(.playing) .hud-wrap,body:not(.playing) #msg{display:none;}
   overflow-y:auto;
 }
 .screen.active{display:flex;}
-/* длинные экраны: контент сверху, ничего не обрезается */
-#screen-profile.active,#screen-settings.active,#screen-cheats.active,
-#screen-achpick.active,#screen-cheatinput.active{justify-content:flex-start;padding-top:18px;}
+/* все экраны, кроме главного меню: контент сверху, ничего не обрезается */
+.screen.active:not(#screen-menu){justify-content:flex-start;padding-top:18px;}
 .screen::after{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px);

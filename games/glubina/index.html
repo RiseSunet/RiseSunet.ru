@@ -168,8 +168,14 @@ button.ui.on{border-color:#6cf;color:#6cf;}
 button.ui:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
 button.ui.red{border-color:#ff5d6c;color:#ff8b96;}
 button.ui.red:hover{background:#3a1620;border-color:#ff5d6c;}
+input{caret-color:#ffd23d;user-select:text;-webkit-user-select:text;outline:none;}
+input:focus{border-color:#ffd23d;box-shadow:0 0 8px rgba(255,210,61,.35);}
 .cheat-input{width:100%;background:#0c1324;border:1px solid #3d5080;border-radius:5px;
   color:#ffd23d;font-family:inherit;font-size:11px;padding:6px 8px;text-align:center;}
+.cheat-slider{flex:1;min-width:0;accent-color:#ffd23d;height:18px;cursor:pointer;}
+.cheat-input.short{width:76px;flex-shrink:0;text-align:right;padding:4px 6px;}
+.slider-row{flex-direction:column!important;align-items:stretch!important;gap:3px!important;}
+.slider-row .val{color:#ffd23d;font-size:10px;text-align:right;}
 .name-input{width:100%;background:#0c1324;border:1px solid #8a6d20;border-radius:5px;
   color:#ffd23d;font-family:inherit;font-size:12px;padding:7px 9px;text-align:center;}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
@@ -249,7 +255,8 @@ body.narrow #loading .fs-hint{display:block;}
 .settings-row.disabled{cursor:default;opacity:.7;}
 .settings-row.disabled:hover{background:#0c1324;border-color:#243150;}
 .settings-row b{color:#ffd23d;}
-.settings-note{font-size:8px;line-height:1.9;color:#9fb0d0;text-align:left;background:#0a1020;border:1px solid #1e2c4a;border-radius:5px;padding:8px 9px;word-wrap:break-word;white-space:normal;}
+.settings-note{font-size:8px;line-height:1.7;color:#9fb0d0;text-align:left;background:#0a1020;border:1px solid #1e2c4a;border-radius:5px;padding:8px 9px;word-wrap:break-word;white-space:normal;}
+.tip-line{display:block;font-size:8px;line-height:1.5;color:#9fb0d0;margin:3px 0 0;white-space:normal;word-wrap:break-word;}
 .settings-note kbd{margin:0 1px;font-size:7px;padding:0 3px;}
 .legend .row-item{font-size:8px;}
 .legend .cnt{margin-left:6px;padding-right:4px;flex-shrink:0;}
@@ -345,7 +352,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-8 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-9 · обновлено 06.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -411,13 +418,13 @@ body.narrow #loading .fs-hint{display:block;}
         <h1 class="big"><span>РЕЖИМ РАЗРАБОТЧИКА</span>РЕДАКТОР ПРОФИЛЯ</h1>
         <div class="settings-box">
           <div class="settings-row"><span>🤖 Имя</span><input class="cheat-input" id="ch-name" maxlength="24"></div>
-          <div class="settings-row"><span>Глубина рекорд</span><input class="cheat-input" id="ch-depth" type="number" min="0"></div>
-          <div class="settings-row"><span>Лучший счёт</span><input class="cheat-input" id="ch-score" type="number" min="0"></div>
-          <div class="settings-row"><span>Монеты</span><input class="cheat-input" id="ch-coins" type="number" min="0"></div>
-          <div class="settings-row"><span>Партий</span><input class="cheat-input" id="ch-runs" type="number" min="0"></div>
-          <div class="settings-row"><span>Все достижения</span><input class="cheat-input" id="ch-ach" type="number" min="0" max="8"></div>
-          <div class="settings-row"><span>Бур (1-5)</span><input class="cheat-input" id="ch-drill" type="number" min="1" max="5"></div>
-          <div class="settings-row"><span>Топливо (0-100%)</span><input class="cheat-input" id="ch-fuel" type="number" min="0" max="100"></div>
+          <div class="settings-row slider-row"><span>🏆 Рекорд, м</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-depth" type="range" min="0" max="100000" step="100" value="0"><input class="cheat-input short" id="ch-depth-val" type="number" min="0" value="0"></div></div>
+          <div class="settings-row slider-row"><span>💰 Счёт</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-score" type="range" min="0" max="1000000" step="1000" value="0"><input class="cheat-input short" id="ch-score-val" type="number" min="0" value="0"></div></div>
+          <div class="settings-row slider-row"><span>🪙 Монеты</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-coins" type="range" min="0" max="100000" step="100" value="0"><input class="cheat-input short" id="ch-coins-val" type="number" min="0" value="0"></div></div>
+          <div class="settings-row slider-row"><span>🎮 Партий</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-runs" type="range" min="0" max="1000" step="1" value="0"><input class="cheat-input short" id="ch-runs-val" type="number" min="0" value="0"></div></div>
+          <div class="settings-row slider-row"><span>★ Достижения (0-8)</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-ach" type="range" min="0" max="8" step="1" value="0"><input class="cheat-input short" id="ch-ach-val" type="number" min="0" max="8" value="0"></div></div>
+          <div class="settings-row slider-row"><span>⛏ Бур (1-5)</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-drill" type="range" min="1" max="5" step="1" value="1"><input class="cheat-input short" id="ch-drill-val" type="number" min="1" max="5" value="1"></div></div>
+          <div class="settings-row slider-row"><span>⛽ Топливо %</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-fuel" type="range" min="0" max="100" step="1" value="100"><input class="cheat-input short" id="ch-fuel-val" type="number" min="0" max="100" value="100"></div></div>
         </div>
         <div class="row">
           <button class="ui sm" id="ch-apply">✔ ПРИМЕНИТЬ</button>
@@ -491,13 +498,13 @@ body.narrow #loading .fs-hint{display:block;}
       </div>
       <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;">
         <div class="tip-box">
-          <b>СОВЕТЫ</b><br>
-          · <b>ПК:</b> ← → / A D — движение, мышь тоже работает.<br>
-          · <b>Турбо:</b> дважды <kbd>ПРОБЕЛ</kbd> подряд.<br>
-          · <b>Телефон:</b> джойстик ◀ ▶, кнопка БУР = турбо.<br>
-          · <b>Левша?</b> Включи режим левши в настройках.<br>
-          · Щит-пузырь защищает, сердечко лечит.<br>
-          · Проносись рядом с опасностью — бонус за уклонение.
+          <b>СОВЕТЫ</b>
+          <div class="tip-line">ПК: ← → / A D / мышь</div>
+          <div class="tip-line">Турбо: 2× ПРОБЕЛ</div>
+          <div class="tip-line">Телефон: ◀ ▶ + БУР</div>
+          <div class="tip-line">Левша — в настройках</div>
+          <div class="tip-line">Щит / сердечко — бонусы</div>
+          <div class="tip-line">Уклонение = очки</div>
         </div>
         <button class="ui sm" id="btn-profile-side">👤 ПРОФИЛЬ</button>
       </div>
@@ -516,6 +523,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
+const VERSION='0.1 s-9';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -1437,15 +1445,16 @@ $('btn-name-save').onclick=()=>{
 };
 $('ch-apply').onclick=()=>{
   playerName=$('ch-name').value.trim()||playerName;save(K.name,playerName);
-  stats.bestDepth=Math.max(0,parseInt($('ch-depth').value)||0);
-  stats.bestScore=Math.max(0,parseInt($('ch-score').value)||0);
-  stats.totalRuns=Math.max(0,parseInt($('ch-runs').value)||0);
-  coins=Math.max(0,parseInt($('ch-coins').value)||0);
-  up.drill=Math.min(5,Math.max(1,parseInt($('ch-drill').value)||1));
-  const need=Math.min(ACHIEVEMENTS.length,Math.max(0,parseInt($('ch-ach').value)||0));
+  const num=id=>Math.max(0,parseInt($('ch-'+id+'-val').value)||0);
+  stats.bestDepth=num('depth');
+  stats.bestScore=num('score');
+  stats.totalRuns=num('runs');
+  coins=num('coins');
+  up.drill=Math.min(5,Math.max(1,parseInt($('ch-drill-val').value)||1));
+  const need=Math.min(ACHIEVEMENTS.length,num('ach'));
   ACHIEVEMENTS.forEach((a,i)=>achievements[a.id]=i<need);
   save(K.stats,stats);save(K.coins,coins);save(K.up,up);save(K.ach,achievements);
-  hp=maxHpCalc();maxFuel=maxFuelCalc();fuel=Math.max(1,maxFuel*(Math.min(100,Math.max(0,parseInt($('ch-fuel').value)||0))/100));
+  hp=maxHpCalc();maxFuel=maxFuelCalc();fuel=Math.max(1,maxFuel*(Math.min(100,num('fuel'))/100));
   sfx('reward');toast('✔_PROFILE UPDATED');
   openProfile();
 };
@@ -1460,8 +1469,7 @@ function openProfile(){
   $('prof-runs').textContent=stats.totalRuns||0;
   const got=Object.values(achievements).filter(Boolean).length;
   $('prof-ach').textContent=got+'/'+ACHIEVEMENTS.length;
-  const v=(typeof versionString!=='undefined')?versionString:'0.1';
-  $('prof-vers').textContent=v;
+  $('prof-vers').textContent=VERSION;
 }
 function profileText(){
   const got=ACHIEVEMENTS.filter(a=>achievements[a.id]).map(a=>'[✓] '+a.name).join('\n')||'[ ] нет';
@@ -1470,7 +1478,7 @@ function profileText(){
     '  ПРОФИЛЬ ИГРОКА — RiseSunet\n  Игра: Глубина\n'+
     '═══════════════════════════════════\n\n'+
     '[@] ИМЯ: '+playerName+'\n'+
-    '[*] ВЕРСИЯ: '+(typeof versionString!=='undefined'?versionString:'0.1')+'\n\n'+
+    '[*] ВЕРСИЯ: '+VERSION+'\n\n'+
     '--- ПРОГРЕСС ---\n'+
     'Глубина рекорд: '+(stats.bestDepth||0)+' м\n'+
     'Лучший счёт: '+(stats.bestScore||0)+'\n'+
@@ -1574,6 +1582,25 @@ $('fs-hint').onclick=fsFromLoader;
 $('loading').onclick=fsFromLoader;
 
 // --- ЧИТКОДЫ ---
+// ползунок <-> числовое поле: синхронизация в обе стороны
+['depth','score','coins','runs','ach','drill','fuel'].forEach(id=>{
+  const sl=$('ch-'+id),num=$('ch-'+id+'-val');
+  if(!sl||!num)return;
+  sl.addEventListener('input',()=>{num.value=sl.value;});
+  num.addEventListener('input',()=>{
+    let v=parseInt(num.value);
+    if(isNaN(v))v=parseInt(sl.min)||0;
+    v=Math.max(parseInt(sl.min),Math.min(parseInt(sl.max),v));
+    sl.value=v;
+  });
+  num.addEventListener('blur',()=>{num.value=sl.value;});
+});
+function syncSliderLabels(){
+  ['depth','score','coins','runs','ach','drill','fuel'].forEach(id=>{
+    const sl=$('ch-'+id),num=$('ch-'+id+'-val');
+    if(sl&&num)num.value=sl.value;
+  });
+}
 function cheatEditor(){
   state='CHEAT';showScreen('screen-cheats');setPlaying(false);
   $('ch-name').value=playerName;

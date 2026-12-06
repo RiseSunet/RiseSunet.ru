@@ -39,6 +39,7 @@ sed -i -E "s/Глубина [0-9]+\.[0-9]+/Глубина $BASE/g; s/Depth [0-9]
 sed -i -E "s|★ ВЕРСИЯ [^<]+|★ ВЕРСИЯ $NEWVER · обновлено $DATE|g" index.html
 sed -i -E "s/ГЛУБИНА [0-9]+\.[0-9]+ — аркадная буровая/ГЛУБИНА $BASE — аркадная буровая/g" games/glubina/index.html
 sed -i -E "s|★ ВЕРСИЯ [^<]+|★ ВЕРСИЯ $NEWVER · обновлено $DATE|g" games/glubina/index.html
+sed -i -E "s|const VERSION='[^']*'|const VERSION='$NEWVER'|g" games/glubina/index.html
 
 echo "📦 Добавляю изменения..."
 git add -A

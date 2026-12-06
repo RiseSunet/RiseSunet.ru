@@ -95,6 +95,17 @@ body:not(.playing) .combo{display:none!important;}
 .combo .bar{width:70px;height:5px;}
 .missions{font-size:8px;line-height:1.6;color:#93a4c4;margin-right:44px;}
 .missions .done{color:#5fe08a;}
+#unlock-banner{
+  position:absolute;top:0;left:0;right:0;z-index:40;
+  transform:translateY(-120%);transition:transform .35s ease;
+  background:linear-gradient(90deg,#1a3a2a,#205a3a,#1a3a2a);
+  border-bottom:2px solid #5fe08a;color:#d8ffe8;
+  font-family:inherit;font-size:11px;text-align:center;
+  padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.5);
+  pointer-events:none;line-height:1.5;
+}
+#unlock-banner.show{transform:translateY(0);}
+#unlock-banner b{color:#ffd23d;}
 #msg{
   position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:6;
   color:#ffd23d;font-size:13px;line-height:1.7;text-align:center;max-width:280px;
@@ -335,6 +346,7 @@ body.narrow #loading .fs-hint{display:block;}
         <div class="missions" id="hud-missions"></div>
       </div>
 
+      <div id="unlock-banner">✅ РАЗБЛОКИРОВАН ЧИТ-КОД: <b id="unlock-code"></b></div>
       <div id="msg"></div>
       <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span></div>
 
@@ -608,6 +620,9 @@ const ACHIEVEMENTS=[
   {id:'combo5',name:'Серия',desc:'комбо x5',reward:150,check:s=>s.bestCombo>=5},
   {id:'runs10',name:'Постоянство',desc:'10 партий',reward:120,check:s=>s.totalRuns>=10},
   {id:'score5k',name:'Бомбардир',desc:'5000 очков за партию',reward:300,check:s=>s.bestScore>=5000},
+  {id:'secret100k',name:'Секрет: 100 000 м',desc:'глубина 100 000 м → чит-код бомба',reward:1000,check:s=>s.bestDepth>=100000,code:'бомба'},
+  {id:'secret200k',name:'Секрет: 200 000 м',desc:'глубина 200 000 м → чит-код мега',reward:2000,check:s=>s.bestDepth>=200000,code:'мега'},
+  {id:'secret1m',name:'Секрет: 1 000 000 м',desc:'глубина 1 000 000 м → чит-код рав',reward:5000,check:s=>s.bestDepth>=1000000,code:'рав'},
 ];
 
 /* ---------- сохранение ---------- */
@@ -822,6 +837,16 @@ function toast(text){
   tickerTimer=180;
   if(toastQueue.length===1)showNextToast();
 }
+let unlockTimer=null;
+function showUnlockBanner(code){
+  const b=$('unlock-banner');
+  if(!b)return;
+  $('unlock-code').textContent=code.toUpperCase();
+  b.classList.add('show');
+  sfx('reward');
+  clearTimeout(unlockTimer);
+  unlockTimer=setTimeout(()=>b.classList.remove('show'),2000);
+}
 function showNextToast(){
   const t=toastQueue[0];if(!t)return;
   const el=$('msg');el.textContent=t;el.style.opacity=1;
@@ -915,6 +940,7 @@ function endGame(reason){
   const newAch=[];
   for(const a of ACHIEVEMENTS)if(!achievements[a.id]&&a.check(stats)){
     achievements[a.id]=true;coins+=a.reward;newAch.push(a.name+' +'+a.reward);
+    if(a.code)showUnlockBanner(a.code);
   }
   save(K.ach,achievements);save(K.coins,coins);
   $('go-reason').textContent=reason||'';

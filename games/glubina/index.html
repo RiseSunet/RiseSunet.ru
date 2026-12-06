@@ -583,15 +583,26 @@ makeSprite('fuelcell',SPR,SPR,c=>{
              [23,9],[20,12],[17,15],[14,18],[11,21],[8,24]];
   pts.forEach(([x,y])=>c.fillRect(x,y,3,3));
 });
-function pickup(name,color,glyph){
-  makeSprite(name,TILE,TILE,c=>{
-    c.fillStyle='#0d1424';c.fillRect(2,2,TILE-4,TILE-4);
-    c.strokeStyle=color;c.lineWidth=2;c.strokeRect(3,3,TILE-6,TILE-6);
-    c.fillStyle=color;c.font='bold 13px monospace';c.textAlign='center';
-    c.fillText(glyph,TILE/2,TILE/2+5);c.textAlign='start';
-  });
-}
-pickup('shield','#5ce1ff','S');pickup('repair','#5fe08a','+');
+// Щит — пузырь с бликом
+makeSprite('shield',SPR,SPR,c=>{
+  c.fillStyle='#0d1424';c.fillRect(0,0,SPR,SPR);
+  c.fillStyle='rgba(92,225,255,.18)';
+  c.beginPath();c.arc(15,16,12,0,Math.PI*2);c.fill();
+  c.strokeStyle='#5ce1ff';c.lineWidth=2;
+  c.beginPath();c.arc(15,16,12,0,Math.PI*2);c.stroke();
+  c.fillStyle='#e0ffff';c.fillRect(9,9,3,3);c.fillRect(12,7,4,2); // блик
+  c.fillStyle='rgba(92,225,255,.5)';c.fillRect(13,20,4,2);
+});
+// Здоровье — сердечко
+makeSprite('repair',SPR,SPR,c=>{
+  c.fillStyle='#0d1424';c.fillRect(0,0,SPR,SPR);
+  c.fillStyle='#5fe08a';
+  // два верхних полукруга + треугольник вниз
+  c.fillRect(7,7,7,7);c.fillRect(16,7,7,7);
+  c.fillRect(7,11,16,6);c.fillRect(10,17,10,4);c.fillRect(13,21,4,3);
+  c.fillStyle='#b6ffd0';c.fillRect(9,8,3,3);c.fillRect(18,8,3,3); // блики
+  c.fillStyle='#2a8f4e';c.fillRect(13,21,4,2); // тёмный низ
+});
 
 /* ---------- звук ---------- */
 function ensureAudio(){

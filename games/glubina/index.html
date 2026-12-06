@@ -142,6 +142,9 @@ body:not(.playing) .hud-wrap,body:not(.playing) #msg{display:none;}
   overflow-y:auto;
 }
 .screen.active{display:flex;}
+/* длинные экраны: контент сверху, ничего не обрезается */
+#screen-profile.active,#screen-settings.active,#screen-cheats.active,
+#screen-achpick.active,#screen-cheatinput.active{justify-content:flex-start;padding-top:18px;}
 .screen::after{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px);
@@ -171,7 +174,7 @@ button.ui.red:hover{background:#3a1620;border-color:#ff5d6c;}
 input{caret-color:#ffd23d;user-select:text;-webkit-user-select:text;outline:none;}
 input:focus{border-color:#ffd23d;box-shadow:0 0 8px rgba(255,210,61,.35);}
 .profile-top{display:flex;align-items:center;gap:10px;width:100%;max-width:300px;margin:0 0 8px;}
-.profile-top h1{margin:0;flex:1;text-align:left;}
+.profile-top h1{margin:0;flex:1;text-align:left;font-size:18px;}
 .back-inline{flex:0 0 36px;width:36px;height:36px;font-family:inherit;font-size:16px;
   border:2px solid #3d5080;border-radius:8px;background:rgba(12,19,36,.9);
   color:#9fb4e0;cursor:pointer;}

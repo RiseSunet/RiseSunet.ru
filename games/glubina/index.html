@@ -143,8 +143,7 @@ body:not(.playing) .hud-wrap,body:not(.playing) #msg{display:none;}
 }
 .screen.active{display:flex;}
 /* все экраны, кроме главного меню: контент сверху, ничего не обрезается */
-.screen.active:not(#screen-menu){justify-content:flex-start;padding-top:18px;}
-#screen-ach.active,#screen-achpick.active,#screen-cheats.active{padding-top:42px;}
+.screen.active:not(#screen-menu){justify-content:flex-start;padding-top:42px;}
 .screen::after{
   content:"";position:absolute;inset:0;pointer-events:none;opacity:.25;
   background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.35) 3px 4px);
@@ -365,7 +364,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-10 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-11 · обновлено 06.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -557,7 +556,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-10';
+const VERSION='0.1 s-11';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -1734,6 +1733,19 @@ function openSettings(){
   $('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';
   $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';
 }
+// стрелка «назад» во все меню, кроме главного
+(function addBackArrows(){
+  document.querySelectorAll('.screen').forEach(sc=>{
+    if(sc.id==='screen-menu')return;
+    if(sc.querySelector('.back-arrow,.back-inline'))return; // уже есть своя
+    const b=document.createElement('button');
+    b.className='back-arrow';
+    b.textContent='◀';
+    b.setAttribute('aria-label','Назад');
+    b.onclick=()=>{sfx('menu');showScreen('screen-menu');state='MENU';};
+    sc.appendChild(b);
+  });
+})();
 fit();
 applyLefty();
 showScreen('screen-menu');

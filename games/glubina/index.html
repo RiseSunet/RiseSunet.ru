@@ -1290,7 +1290,24 @@ function setKey(e,val){
   if(e.key){input[e.key]=val;input[e.key.toLowerCase()]=val;}
 }
 let turboKey=false,lastSpaceTap=0,cheatBuf='';
-const CHEATS={рав:'cheatEditor',мега:'cheatMax',бомба:'cheatReset'};
+// читкоды разблокируются достижением глубины
+const CHEATS={
+  бомба:{fn:'cheatReset',need:100000,label:'100 000 м'},
+  мега: {fn:'cheatMax',  need:200000,label:'200 000 м'},
+  рав:  {fn:'cheatEditor',need:1000000,label:'1 000 000 м'}
+};
+function tryCheat(code){
+  const c=CHEATS[code];
+  if(!c){sfx('error');toast('Неизвестный читкод: '+code);return false;}
+  if((stats.bestDepth||0)<c.need){
+    sfx('error');
+    toast('Доступно с '+c.label+' (сейчас '+(stats.bestDepth||0)+' м)');
+    return false;
+  }
+  const fn=window[c.fn];
+  if(typeof fn==='function')fn();
+  return true;
+}
 window.addEventListener('keydown',e=>{
   // читкоды — копим последние 5 символов
   if(e.key&&e.key.length===1&&/[\wа-яё]/i.test(e.key)){
@@ -1298,8 +1315,7 @@ window.addEventListener('keydown',e=>{
     for(const code in CHEATS){
       if(cheatBuf.endsWith(code)){
         cheatBuf='';
-        const fn=window[CHEATS[code]];
-        if(typeof fn==='function')fn();
+        tryCheat(code);
         e.preventDefault();
         return;
       }
@@ -1518,11 +1534,7 @@ $('cheat-field').addEventListener('keydown',e=>{if(e.key==='Enter')applyCheat();
 function applyCheat(){
   const v=$('cheat-field').value.trim().toLowerCase();
   $('cheat-field').value='';
-  if(CHEATS[v]){
-    const fn=window[CHEATS[v]];
-    if(typeof fn==='function'){fn();return;}
-  }
-  sfx('error');toast('Неизвестный читкод: '+v);
+  tryCheat(v);
 }
 $('btn-name-save').onclick=()=>{
   const raw=$('prof-name').value;

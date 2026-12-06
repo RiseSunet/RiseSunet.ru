@@ -170,6 +170,7 @@ button.ui.red{border-color:#ff5d6c;color:#ff8b96;}
 button.ui.red:hover{background:#3a1620;border-color:#ff5d6c;}
 input{caret-color:#ffd23d;user-select:text;-webkit-user-select:text;outline:none;}
 input:focus{border-color:#ffd23d;box-shadow:0 0 8px rgba(255,210,61,.35);}
+#screen-profile{padding-top:46px;}
 .back-arrow{position:absolute;top:10px;left:10px;z-index:22;font-family:inherit;
   font-size:18px;width:34px;height:34px;border:2px solid #3d5080;border-radius:8px;
   background:rgba(12,19,36,.9);color:#9fb4e0;cursor:pointer;}
@@ -259,8 +260,8 @@ body.narrow #loading .fs-hint{display:block;}
 .settings-row.disabled{cursor:default;opacity:.7;}
 .settings-row.disabled:hover{background:#0c1324;border-color:#243150;}
 .settings-row b{color:#ffd23d;}
-.settings-note{font-size:8px;line-height:1.7;color:#9fb0d0;text-align:left;background:#0a1020;border:1px solid #1e2c4a;border-radius:5px;padding:8px 9px;word-wrap:break-word;white-space:normal;}
-.tip-line{display:block;font-size:8px;line-height:1.5;color:#9fb0d0;margin:3px 0 0;white-space:normal;word-wrap:break-word;}
+.settings-note{font-size:10px;line-height:1.7;color:#b8c8e8;text-align:left;background:#0a1020;border:1px solid #1e2c4a;border-radius:5px;padding:9px 10px;word-wrap:break-word;white-space:normal;}
+.tip-line{display:block;font-size:10px;line-height:1.6;color:#b8c8e8;margin:4px 0 0;white-space:normal;word-wrap:break-word;}
 .settings-note kbd{margin:0 1px;font-size:7px;padding:0 3px;}
 .legend .row-item{font-size:8px;}
 .legend .cnt{margin-left:6px;padding-right:4px;flex-shrink:0;}
@@ -385,6 +386,7 @@ body.narrow #loading .fs-hint{display:block;}
 
       <!-- ПРОФИЛЬ -->
       <div id="screen-profile" class="screen">
+        <button class="back-arrow" id="btn-profile-back">◀</button>
         <h1 class="big"><span>АККАУНТ ИГРОКА</span>ПРОФИЛЬ</h1>
         <div class="settings-box">
           <div class="settings-row" style="flex-direction:column;gap:6px;">
@@ -528,7 +530,7 @@ body.narrow #loading .fs-hint{display:block;}
           <div class="tip-line">Щит / сердечко — бонусы</div>
           <div class="tip-line">Уклонение = очки</div>
         </div>
-        <button class="ui sm" id="btn-profile-side">👤 ПРОФИЛЬ</button>
+
       </div>
     </aside>
   </div>
@@ -1467,8 +1469,8 @@ $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';
 $('btn-settings').onclick=()=>{sfx('menu');openSettings();};
 $('btn-back-settings').onclick=()=>{sfx('menu');showScreen('screen-menu');};
 $('btn-profile').onclick=()=>{sfx('menu');openProfile();};
-$('btn-profile-side').onclick=()=>{sfx('menu');openProfile();};
 $('btn-back-profile').onclick=()=>{sfx('menu');showScreen('screen-menu');};
+$('btn-profile-back').onclick=()=>{sfx('menu');showScreen('screen-menu');state='MENU';};
 $('btn-export').onclick=()=>{exportProfile();sfx('buy');};
 $('btn-import').onclick=()=>{importProfile();sfx('menu');};
 $('btn-reset').onclick=()=>{confirmReset();};
@@ -1706,6 +1708,8 @@ function cheatReset(){
   achievements={};up={drill:1,tank:0,magnet:0,armor:0,efficiency:0,luck:0};
   leaders=[];soundOn=true;musicOn=true;autoDrill=true;fullscreenOn=isMobile;leftyOn=false;
   maxHp=maxHpCalc();maxFuel=maxFuelCalc();fuel=maxFuel;
+  // явно записываем сброшенные значения, иначе старый бур может воскреснуть из кэша
+  save(K.up,up);save(K.stats,stats);save(K.coins,0);save(K.name,'Игрок');
   sfx('die');toast('♻ ПРОГРЕСС СБРОШЕН');
   showScreen('screen-menu');state='MENU';
 }

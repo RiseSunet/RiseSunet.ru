@@ -336,7 +336,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-5 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-6 · обновлено 06.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -451,12 +451,14 @@ body.narrow #loading .fs-hint{display:block;}
       <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;">
         <div class="tip-box">
           <b>СОВЕТЫ</b><br>
-          · Автобур включён — просто веди игрока.<br>
-          · <b>Пробел</b> даёт турбо и ускоряет бур.<br>
-          · Щит <b>S</b> защищает, канистра <b>+</b> лечит.<br>
-          · Проносись рядом с опасностью — будет бонус за уклонение.
+          · <b>ПК:</b> ← → / A D — движение, мышь тоже работает.<br>
+          · <b>Турбо:</b> дважды <kbd>ПРОБЕЛ</kbd> подряд.<br>
+          · <b>Телефон:</b> джойстик ◀ ▶, кнопка БУР = турбо.<br>
+          · <b>Левша?</b> Включи режим левши в настройках.<br>
+          · Щит-пузырь защищает, сердечко лечит.<br>
+          · Проносись рядом с опасностью — бонус за уклонение.
         </div>
-        <button class="ui sm" id="btn-auto-side">АВТОБУР: ВКЛ</button>
+        <button class="ui sm" id="btn-profile-side">👤 ПРОФИЛЬ</button>
       </div>
     </aside>
   </div>
@@ -1196,7 +1198,6 @@ function renderAch(){
 function toggleAuto(){
   autoDrill=!autoDrill;save(K.auto,autoDrill);
   $('btn-auto').textContent='АВТОБУР: '+(autoDrill?'ВКЛ':'ВЫКЛ');
-  $('btn-auto-side').textContent='АВТОБУР: '+(autoDrill?'ВКЛ':'ВЫКЛ');
   if($('set-auto'))$('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ';
   setPlaying(state==='PLAY'||state==='PAUSE');
   toast('АВТОБУР '+(autoDrill?'ВКЛ — не нужно держать пробел':'ВЫКЛ — удерживай пробел'));
@@ -1266,7 +1267,6 @@ $('btn-back-ach').onclick=()=>{sfx('menu');toMenu();};
 $('btn-pause').onclick=()=>{sfx('menu');togglePause();};
 $('btn-resume').onclick=()=>{sfx('menu');togglePause();};
 $('btn-auto').onclick=toggleAuto;
-$('btn-auto-side').onclick=toggleAuto;
 $('btn-restart-pause').onclick=()=>{sfx('menu');startGame();};
 $('btn-menu-pause').onclick=()=>{sfx('menu');toMenu();};
 $('btn-restart').onclick=()=>{sfx('menu');startGame();};
@@ -1357,7 +1357,6 @@ function runLoader(done){
 loadAll();
 $('btn-sound').textContent='ЗВУК: '+(soundOn?'ВКЛ':'ВЫКЛ');
 $('btn-auto').textContent='АВТОБУР: '+(autoDrill?'ВКЛ':'ВЫКЛ');
-$('btn-auto-side').textContent='АВТОБУР: '+(autoDrill?'ВКЛ':'ВЫКЛ');
 updateTop();renderLadder();
 $('side-legend').innerHTML=ORES.map(o=>'<div class="row-item '+(o.key==='diamond'?'big':'')+'"><span class="dot" style="background:'+o.color+';color:'+o.color+'"></span>'+o.name+'<span class="cnt">0</span></div>').join('')+'<div class="row-item"><span class="dot" style="background:#ff5d6c;color:#ff5d6c"></span>Уклонения<span class="cnt">0</span></div>';
 $('hud-missions').textContent='Нажми «Начать спуск»';
@@ -1365,6 +1364,7 @@ $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';
 $('btn-settings').onclick=()=>{sfx('menu');openSettings();};
 $('btn-back-settings').onclick=()=>{sfx('menu');showScreen('screen-menu');};
 $('btn-profile').onclick=()=>{sfx('menu');openProfile();};
+$('btn-profile-side').onclick=()=>{sfx('menu');openProfile();};
 $('btn-back-profile').onclick=()=>{sfx('menu');showScreen('screen-menu');};
 $('btn-export').onclick=()=>{exportProfile();sfx('buy');};
 $('btn-import').onclick=()=>{importProfile();sfx('menu');};

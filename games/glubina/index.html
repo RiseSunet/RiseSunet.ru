@@ -356,7 +356,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-10 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-11 · обновлено 06.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -545,7 +545,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-10';
+const VERSION='0.1 s-11';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -1382,7 +1382,18 @@ function loop(){
 const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
 let fullscreenOn=load(K.fullscreen,isMobile); // по умолчанию включён на телефоне
 let leftyOn=load(K.lefty,false);
-let playerName=load(K.name,'Игрок');
+let playerName=sanitizeName(load(K.name,'Игрок'));
+// мягкая цензура имени: грубые слова заменяются на ***
+const BAD_WORDS=['пидор','пидарас','хуй','хуе','хуё','пизд','ебан','ебат','ёбан','заеб','уеб','сука','мудак','член','жопа','говно','долбо','debil','дурак'];
+function sanitizeName(s){
+  let out=String(s||'');
+  BAD_WORDS.forEach(w=>{
+    const re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    out=out.replace(re,'***');
+  });
+  out=out.replace(/\s+/g,' ').trim().slice(0,24);
+  return out||'Игрок';
+}
 function applyLefty(){document.body.classList.toggle('lefty',leftyOn);$('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';}
 function applyFullscreen(){
   if(!isMobile)return;
@@ -1499,11 +1510,14 @@ function applyCheat(){
   else{sfx('error');toast('Неизвестный читкод: '+v);}
 }
 $('btn-name-save').onclick=()=>{
-  playerName=$('prof-name').value.trim()||'Игрок';
-  save(K.name,playerName);sfx('buy');toast('Имя сохранено: '+playerName);
+  const raw=$('prof-name').value;
+  playerName=sanitizeName(raw);
+  $('prof-name').value=playerName;
+  save(K.name,playerName);sfx('buy');
+  toast(raw.trim()!==playerName?'Цензура: '+playerName:'Имя сохранено: '+playerName);
 };
 $('ch-apply').onclick=()=>{
-  playerName=$('ch-name').value.trim()||playerName;save(K.name,playerName);
+  playerName=sanitizeName($('ch-name').value)||playerName;save(K.name,playerName);
   const num=id=>Math.max(0,parseInt($('ch-'+id+'-val').value)||0);
   stats.bestDepth=num('depth');
   stats.bestScore=num('score');
@@ -1582,7 +1596,7 @@ function importProfile(){
     rd.onload=()=>{
       const t=rd.result;
       const g=(re)=>{const m=t.match(re);return m?m[1]:null;};
-      const gn=g(/ИМЯ:\s*(.+)/);if(gn){playerName=gn.trim();save(K.name,playerName);}
+      const gn=g(/ИМЯ:\s*(.+)/);if(gn){playerName=sanitizeName(gn);save(K.name,playerName);}
       const gd=g(/Глубина рекорд:\s*(\d+)/),gc=g(/Монет:\s*(\d+)/),gr=g(/Партий сыграно:\s*(\d+)/),gs=g(/Лучший счёт:\s*(\d+)/);
       if(gd)stats.bestDepth=parseInt(gd);
       if(gs)stats.bestScore=parseInt(gs);

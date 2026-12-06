@@ -106,6 +106,26 @@ body:not(.playing) .combo{display:none!important;}
 }
 #unlock-banner.show{transform:translateY(0);}
 #unlock-banner b{color:#ffd23d;}
+.info-square{
+  display:inline-block;vertical-align:middle;margin-left:10px;
+  width:20px;height:20px;line-height:18px;text-align:center;
+  border:2px solid #d8ffe8;border-radius:4px;color:#d8ffe8;
+  font-family:inherit;font-size:11px;font-weight:bold;cursor:pointer;
+  background:rgba(0,0,0,.25);pointer-events:auto;
+}
+.info-square:hover{border-color:#ffd23d;color:#ffd23d;}
+#cheat-info-screen{
+  position:absolute;inset:0;z-index:45;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(5,7,14,.9);text-align:center;padding:20px;
+}
+#cheat-info-screen.active{display:flex;}
+#cheat-info-screen .box{
+  max-width:300px;background:#101828;border:2px solid #5fe08a;
+  border-radius:10px;padding:18px;box-shadow:0 0 30px rgba(95,224,138,.2);
+}
+#cheat-info-screen h3{margin:0 0 10px;color:#ffd23d;font-size:14px;}
+#cheat-info-screen p{margin:0 0 14px;color:#cfe0ff;font-size:11px;line-height:1.8;}
 #msg{
   position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);z-index:6;
   color:#ffd23d;font-size:13px;line-height:1.7;text-align:center;max-width:280px;
@@ -346,7 +366,16 @@ body.narrow #loading .fs-hint{display:block;}
         <div class="missions" id="hud-missions"></div>
       </div>
 
-      <div id="unlock-banner">✅ РАЗБЛОКИРОВАН ЧИТ-КОД: <b id="unlock-code"></b></div>
+      <div id="unlock-banner">✅ РАЗБЛОКИРОВАН ЧИТ-КОД: <b id="unlock-code"></b><button class="info-square" id="unlock-info">i</button></div>
+
+      <!-- ИНФО О ЧИТКОДЕ -->
+      <div id="cheat-info-screen">
+        <div class="box">
+          <h3 id="ci-title">ЧИТКОД1</h3>
+          <p id="ci-text"></p>
+          <button class="ui sm" id="ci-close">ПОНЯТНО</button>
+        </div>
+      </div>
       <div id="msg"></div>
       <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span></div>
 
@@ -421,6 +450,8 @@ body.narrow #loading .fs-hint{display:block;}
           <div class="settings-row"><span>Партий сыграно</span><b id="prof-runs">0</b></div>
           <div class="settings-row"><span>Достижений</span><b id="prof-ach">0/8</b></div>
           <div class="settings-row"><span>Версия</span><b id="prof-vers">0.1</b></div>
+          <div class="settings-row"><span>🔊 Звук</span><b id="prof-sound">ВКЛ</b></div>
+          <div class="settings-row"><span>🤏 Левша</span><b id="prof-lefty">ВЫКЛ</b></div>
         </div>
         <div class="settings-note" style="text-align:center;">
           Профиль хранится в браузере. Выгрузи его в текстовый файл, чтобы сохранить прогресс или перенести на другое устройство.
@@ -620,9 +651,9 @@ const ACHIEVEMENTS=[
   {id:'combo5',name:'Серия',desc:'комбо x5',reward:150,check:s=>s.bestCombo>=5},
   {id:'runs10',name:'Постоянство',desc:'10 партий',reward:120,check:s=>s.totalRuns>=10},
   {id:'score5k',name:'Бомбардир',desc:'5000 очков за партию',reward:300,check:s=>s.bestScore>=5000},
-  {id:'secret100k',name:'Секрет: 100 000 м',desc:'глубина 100 000 м → чит-код бомба',reward:1000,check:s=>s.bestDepth>=100000,code:'бомба'},
-  {id:'secret200k',name:'Секрет: 200 000 м',desc:'глубина 200 000 м → чит-код мега',reward:2000,check:s=>s.bestDepth>=200000,code:'мега'},
-  {id:'secret1m',name:'Секрет: 1 000 000 м',desc:'глубина 1 000 000 м → чит-код рав',reward:5000,check:s=>s.bestDepth>=1000000,code:'рав'},
+  {id:'secret100k',name:'Секрет: 100 000 м',desc:'глубина 100 000 м → читкод1',reward:1000,check:s=>s.bestDepth>=100000,code:'читкод1'},
+  {id:'secret200k',name:'Секрет: 200 000 м',desc:'глубина 200 000 м → читкод2',reward:2000,check:s=>s.bestDepth>=200000,code:'читкод2'},
+  {id:'secret1m',name:'Секрет: 1 000 000 м',desc:'глубина 1 000 000 м → читкод3',reward:5000,check:s=>s.bestDepth>=1000000,code:'читкод3'},
 ];
 
 /* ---------- сохранение ---------- */
@@ -838,15 +869,29 @@ function toast(text){
   if(toastQueue.length===1)showNextToast();
 }
 let unlockTimer=null;
+let currentInfoCode=null;
 function showUnlockBanner(code){
   const b=$('unlock-banner');
   if(!b)return;
+  currentInfoCode=code;
   $('unlock-code').textContent=code.toUpperCase();
   b.classList.add('show');
   sfx('reward');
   clearTimeout(unlockTimer);
   unlockTimer=setTimeout(()=>b.classList.remove('show'),2000);
 }
+$('unlock-info').onclick=()=>{
+  const c=CHEATS[currentInfoCode];
+  if(!c)return;
+  $('ci-title').textContent=currentInfoCode.toUpperCase();
+  $('ci-text').textContent=(c.info||'')+'\n\nПорог: '+c.label;
+  $('cheat-info-screen').classList.add('active');
+  clearTimeout(unlockTimer);
+};
+$('ci-close').onclick=()=>{
+  $('cheat-info-screen').classList.remove('active');
+  $('unlock-banner').classList.remove('show');
+};
 function showNextToast(){
   const t=toastQueue[0];if(!t)return;
   const el=$('msg');el.textContent=t;el.style.opacity=1;
@@ -1318,9 +1363,9 @@ function setKey(e,val){
 let turboKey=false,lastSpaceTap=0,cheatBuf='';
 // читкоды разблокируются достижением глубины
 const CHEATS={
-  бомба:{fn:'cheatReset',need:100000,label:'100 000 м'},
-  мега: {fn:'cheatMax',  need:200000,label:'200 000 м'},
-  рав:  {fn:'cheatEditor',need:1000000,label:'1 000 000 м'}
+  читкод1:{fn:'cheatReset',need:100000,label:'100 000 м',info:'Сбрасывает весь прогресс: рекорд, монеты, улучшения, достижения и настройки. Осторожно — отменить нельзя.'},
+  читкод2:{fn:'cheatMax',need:200000,label:'200 000 м',info:'Ставит все улучшения на максимум и добавляет 9999 монет.'},
+  читкод3:{fn:'cheatEditor',need:1000000,label:'1 000 000 м',info:'Открывает редактор профиля: имя, рекорд, очки, монеты, достижения, бур и топливо.'}
 };
 function tryCheat(code){
   const c=CHEATS[code];
@@ -1597,6 +1642,8 @@ function openProfile(){
   const got=Object.values(achievements).filter(Boolean).length;
   $('prof-ach').textContent=got+'/'+ACHIEVEMENTS.length;
   $('prof-vers').textContent=VERSION;
+  $('prof-sound').textContent=soundOn?'ВКЛ':'ВЫКЛ';
+  $('prof-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';
 }
 function profileText(){
   const got=ACHIEVEMENTS.filter(a=>achievements[a.id]).map(a=>'[✓] '+a.name).join('\n')||'[ ] нет';

@@ -1289,7 +1289,8 @@ window.addEventListener('keydown',e=>{
     for(const code in CHEATS){
       if(cheatBuf.endsWith(code)){
         cheatBuf='';
-        CHEATS[code]();
+        const fn=window[CHEATS[code]];
+        if(typeof fn==='function')fn();
         e.preventDefault();
         return;
       }
@@ -1394,6 +1395,8 @@ function sanitizeName(s){
   return out||'Игрок';
 }
 let playerName=sanitizeName(load(K.name,'Игрок'));
+// если в сохранённом имени была цензура — зафиксируем очищенную версию
+if(playerName!==load(K.name,'Игрок'))save(K.name,playerName);
 function applyLefty(){document.body.classList.toggle('lefty',leftyOn);$('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';}
 function applyFullscreen(){
   if(!isMobile)return;
@@ -1506,8 +1509,11 @@ $('cheat-field').addEventListener('keydown',e=>{if(e.key==='Enter')applyCheat();
 function applyCheat(){
   const v=$('cheat-field').value.trim().toLowerCase();
   $('cheat-field').value='';
-  if(CHEATS[v]){CHEATS[v]();}
-  else{sfx('error');toast('Неизвестный читкод: '+v);}
+  if(CHEATS[v]){
+    const fn=window[CHEATS[v]];
+    if(typeof fn==='function'){fn();return;}
+  }
+  sfx('error');toast('Неизвестный читкод: '+v);
 }
 $('btn-name-save').onclick=()=>{
   const raw=$('prof-name').value;

@@ -437,7 +437,7 @@ body.narrow #loading .fs-hint{display:block;}
 const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
-const COLS=6,TILE=24;
+const COLS=6,TILE=24,SPR=30;
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -545,43 +545,43 @@ makeSprite('lava',TILE,TILE,c=>{
   c.fillStyle='#ff4d1a';c.fillRect(3,3,TILE-6,TILE-6);
   c.fillStyle='#ffd23d';c.fillRect(9,9,6,6);c.fillRect(5,14,3,3);
 });
-makeSprite('worm',26,18,c=>{
-  c.fillStyle='#6a2f8c';c.fillRect(2,4,22,10);
-  c.fillStyle='#a45ac9';c.fillRect(2,4,22,3);
-  c.fillStyle='#ff5d6c';c.fillRect(7,7,2,2);c.fillRect(17,7,2,2);
-  c.fillStyle='#e0baff';c.fillRect(0,6,3,6);c.fillRect(23,6,3,6);
+makeSprite('worm',SPR,SPR,c=>{
+  c.fillStyle='#6a2f8c';c.fillRect(2,8,26,14);
+  c.fillStyle='#a45ac9';c.fillRect(2,8,26,4);
+  c.fillStyle='#ff5d6c';c.fillRect(8,12,3,3);c.fillRect(20,12,3,3);
+  c.fillStyle='#e0baff';c.fillRect(0,10,4,9);c.fillRect(27,10,4,9);
 });
 function oreSprite(name,base,gem,shine,vein){
-  makeSprite(name,TILE,TILE,c=>{
-    // каменная матрица с纹理
-    c.fillStyle=base;c.fillRect(0,0,TILE,TILE);
-    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,TILE,3);c.fillRect(0,0,3,TILE);
-    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(3,TILE-3,TILE-3,2);
+  makeSprite(name,SPR,SPR,c=>{
+    // каменная матрица 30x30
+    c.fillStyle=base;c.fillRect(0,0,SPR,SPR);
+    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,SPR,4);c.fillRect(0,0,4,SPR);
+    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(4,SPR-4,SPR-4,2);
     // вкрапления минерала
     c.fillStyle=vein||gem;
-    c.fillRect(4,6,6,5);c.fillRect(11,4,7,6);
-    c.fillRect(5,13,7,6);c.fillRect(14,12,5,7);
-    c.fillStyle=gem;c.fillRect(6,7,4,3);c.fillRect(12,5,5,4);c.fillRect(7,14,4,4);c.fillRect(15,13,3,5);
+    c.fillRect(5,7,8,6);c.fillRect(14,5,9,8);
+    c.fillRect(6,17,9,7);c.fillRect(18,16,7,8);
+    c.fillStyle=gem;c.fillRect(7,9,5,4);c.fillRect(15,6,6,5);c.fillRect(9,18,5,5);c.fillRect(19,17,4,6);
     // блики
-    c.fillStyle=shine;c.fillRect(7,7,2,2);c.fillRect(13,6,2,2);c.fillRect(8,15,2,2);
+    c.fillStyle=shine;c.fillRect(9,9,3,3);c.fillRect(17,7,3,3);c.fillRect(10,19,3,3);
   });
 }
 oreSprite('ore_coal','#242830','#2d323c','#6b7280','#1a1d24');    // уголь — тёмные вкрапления
 oreSprite('ore_gold','#2b2214','#ffd23d','#fff3a8','#b07a10');    // золото — жёлтые самородки
 oreSprite('ore_diamond','#0a2028','#00e5ff','#d8ffff','#087a94'); // алмаз — голубые кристаллы
-makeSprite('fuelcell',TILE,TILE,c=>{
-  // увеличенная красная канистра: корпус почти на весь тайл
-  c.fillStyle='#5a0e16';c.fillRect(11,0,6,3);        // горлышко
-  c.fillStyle='#c41f2e';c.fillRect(2,3,20,21);       // корпус (выше, до низа тайла)
-  c.fillStyle='#ff4d5e';c.fillRect(3,4,18,18);       // светлая грань
-  c.fillStyle='#8a1524';c.fillRect(2,3,20,2);        // тень сверху
-  c.fillStyle='#7a101c';c.fillRect(2,21,20,3);       // тень снизу
-  c.fillStyle='#5a0e16';c.fillRect(2,5,2,8);         // ручка
-  // углубления в виде креста по диагоналям (точки темнее)
+makeSprite('fuelcell',SPR,SPR,c=>{
+  // красная канистра 30x30
+  c.fillStyle='#5a0e16';c.fillRect(12,0,7,4);        // горлышко
+  c.fillStyle='#c41f2e';c.fillRect(2,4,26,26);       // корпус
+  c.fillStyle='#ff4d5e';c.fillRect(3,5,24,23);       // светлая грань
+  c.fillStyle='#8a1524';c.fillRect(2,4,26,3);        // тень сверху
+  c.fillStyle='#7a101c';c.fillRect(2,27,26,3);       // тень снизу
+  c.fillStyle='#5a0e16';c.fillRect(2,7,3,10);        // ручка
+  // углубления в виде креста по диагоналям
   c.fillStyle='#a01828';
-  const pts=[[7,7],[9,9],[11,11],[13,13],[15,15],[17,17],
-             [17,7],[15,9],[13,11],[11,13],[9,15],[7,17]];
-  pts.forEach(([x,y])=>c.fillRect(x,y,2,2));
+  const pts=[[8,9],[11,12],[14,15],[17,18],[20,21],[23,24],
+             [23,9],[20,12],[17,15],[14,18],[11,21],[8,24]];
+  pts.forEach(([x,y])=>c.fillRect(x,y,3,3));
 });
 function pickup(name,color,glyph){
   makeSprite(name,TILE,TILE,c=>{
@@ -661,7 +661,7 @@ function spawnColumnAt(wy,safeX,safeW){
   const inSafe=safeX!==undefined&&(cx+TILE/2>safeX&&cx-TILE/2<safeX+safeW);
   if(!inSafe&&r<.11&&biom.hazard!=='none'){
     const worm=(depth>1000&&Math.random()<.3)||biom.hazard==='worm';
-    if(worm)hazards.push({type:'worm',x:cx-13,y:wy-18,w:26,h:18,vx:(Math.random()<.5?-1:1)*(.5+Math.random()*.5),near:false});
+    if(worm)hazards.push({type:'worm',x:cx-15,y:wy-20,w:SPR,h:SPR,vx:(Math.random()<.5?-1:1)*(.5+Math.random()*.5),near:false});
     else hazards.push({type:biom.hazard,x:cx-TILE/2,y:wy-TILE,w:TILE,h:TILE,dy:biom.hazard==='lava'?.25:.4,near:false});
   }else if(!inSafe&&r<.32){
     const o=pickOre();ores.push({x:cx-TILE/2,y:wy-TILE,w:TILE,h:TILE,...o,taken:false});
@@ -1017,11 +1017,13 @@ function draw(){
     }
   }
   for(const o of ores){if(o.taken)continue;const sy=o.y-cy;if(sy<-40||sy>H+40)continue;
-    ctx.drawImage(sprites[o.sprite],o.x,sy,o.w,o.h);
-    if(frame%40<12){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(o.x+7,sy+5,4,4);}
+    const ox=o.x+(o.w-SPR)/2,oy=sy+(o.h-SPR)/2;
+    ctx.drawImage(sprites[o.sprite],ox,oy,SPR,SPR);
+    if(frame%40<12){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(ox+9,oy+8,4,4);}
   }
   for(const p of powerups){if(p.taken)continue;const sy=p.y-cy;if(sy<-40||sy>H+40)continue;
-    ctx.drawImage(sprites[p.type],p.x,sy,p.w,p.h);
+    const px2=p.x+(p.w-SPR)/2,py2=sy+(p.h-SPR)/2;
+    ctx.drawImage(sprites[p.type],px2,py2,SPR,SPR);
     ctx.fillStyle=p.type==='shield'?'rgba(92,225,255,.12)':'rgba(95,224,138,.12)';
     ctx.fillRect(p.x-3,sy-3,p.w+6,p.h+6);
   }

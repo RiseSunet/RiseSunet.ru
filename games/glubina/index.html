@@ -553,16 +553,23 @@ makeSprite('worm',SPR,SPR,c=>{
 });
 function oreSprite(name,base,gem,shine,vein){
   makeSprite(name,SPR,SPR,c=>{
-    // минерал на прозрачном фоне (без квадрата)
-    c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,SPR,4);c.fillRect(0,0,4,SPR);
-    c.fillStyle='rgba(255,255,255,.08)';c.fillRect(4,SPR-4,SPR-4,2);
-    // вкрапления минерала
-    c.fillStyle=vein||gem;
-    c.fillRect(5,7,8,6);c.fillRect(14,5,9,8);
-    c.fillRect(6,17,9,7);c.fillRect(18,16,7,8);
-    c.fillStyle=gem;c.fillRect(7,9,5,4);c.fillRect(15,6,6,5);c.fillRect(9,18,5,5);c.fillRect(19,17,4,6);
-    // блики
-    c.fillStyle=shine;c.fillRect(9,9,3,3);c.fillRect(17,7,3,3);c.fillRect(10,19,3,3);
+    // густая масса минерала на прозрачном фоне (без квадрата)
+    c.fillStyle=vein||base;
+    // сплошное ядро
+    c.fillRect(3,3,24,24);
+    // выступы по краям — неровный кусок руды
+    c.fillRect(1,8,4,14);c.fillRect(25,6,4,15);
+    c.fillRect(7,1,15,4);c.fillRect(8,25,14,4);
+    // крупные глыбы основного цвета
+    c.fillStyle=gem;
+    c.fillRect(5,6,10,9);c.fillRect(15,5,10,10);
+    c.fillRect(6,16,11,8);c.fillRect(17,15,8,9);
+    // прожилки между глыбами
+    c.fillRect(12,8,4,14);c.fillRect(8,14,14,4);
+    // блики на гранях
+    c.fillStyle=shine;
+    c.fillRect(7,7,4,4);c.fillRect(17,6,4,4);c.fillRect(9,17,4,4);c.fillRect(19,17,3,4);
+    c.fillRect(13,9,2,10);
   });
 }
 oreSprite('ore_coal','#242830','#2d323c','#6b7280','#1a1d24');    // уголь — тёмные вкрапления

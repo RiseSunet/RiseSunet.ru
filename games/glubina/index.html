@@ -112,19 +112,26 @@ body.narrow .hint-mobile{display:inline;}
 /* ---------- кнопки управления ---------- */
 .controls{position:absolute;inset:0;z-index:15;pointer-events:none;}
 .controls button{pointer-events:auto;position:absolute;}
-.dpad{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;gap:12px;pointer-events:none;z-index:16;}
+/* Джойстик и кнопка бура — только на телефоне */
+.dpad{position:absolute;left:10px;bottom:44px;display:flex;gap:10px;pointer-events:none;z-index:16;}
 .dpad button,.btn-drill,.btn-pause{
-  font-family:inherit;color:#dce6ff;background:rgba(18,26,46,.85);
-  border:2px solid #435882;border-radius:10px;box-shadow:0 4px 0 #05070c;
+  font-family:inherit;color:#dce6ff;background:rgba(18,26,46,.9);
+  border:2px solid #435882;border-radius:12px;box-shadow:0 4px 0 #05070c;
+  touch-action:none;
 }
-.dpad button{width:58px;height:58px;font-size:26px;line-height:1;}
+.dpad button{width:66px;height:66px;font-size:30px;line-height:1;}
 .btn-drill{
-  right:12px;bottom:40px;width:74px;height:58px;font-size:11px;
-  color:#ffd23d;border-color:#9c7a24;background:rgba(60,46,10,.85);
+  right:12px;bottom:44px;width:82px;height:66px;font-size:12px;font-weight:bold;
+  color:#ffd23d;border-color:#9c7a24;background:rgba(60,46,10,.9);
 }
-.btn-drill.turbo{background:rgba(120,80,10,.95);box-shadow:0 4px 0 #05070c,0 0 18px rgba(255,200,60,.5);}
+.btn-drill.turbo{background:rgba(160,100,10,.95);box-shadow:0 4px 0 #05070c,0 0 20px rgba(255,200,60,.6);}
 .btn-pause{position:absolute;right:6px;top:46px;width:36px;height:30px;font-size:11px;border-radius:6px;z-index:19;padding:0;}
 .controls button:active{transform:translateY(3px);box-shadow:0 1px 0 #05070c;}
+/* режим левши: джойстик справа, бур слева */
+body.lefty .dpad{left:auto;right:10px;}
+body.lefty .btn-drill{left:12px;right:auto;}
+/* на компьютере джойстик и бур скрыты — там клавиатура */
+body:not(.narrow) .dpad,body:not(.narrow) .btn-drill{display:none!important;}
 body:not(.playing) .controls,body:not(.playing) .controls-hint,
 body:not(.playing) .hud-wrap,body:not(.playing) #msg{display:none;}
 /* ---------- экраны ---------- */
@@ -301,9 +308,14 @@ body.narrow #loading .fs-hint{display:block;}
       </div>
 
       <div id="msg"></div>
-      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Веди игрока пальцем · Бур работает сам · II — пауза</span></div>
+      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span></div>
 
       <div class="controls">
+        <div class="dpad" id="dpad">
+          <button id="btn-left" aria-label="влево">◀</button>
+          <button id="btn-right" aria-label="вправо">▶</button>
+        </div>
+        <button class="btn-drill" id="btn-drill">БУР</button>
         <button class="btn-pause" id="btn-pause">II</button>
       </div>
 
@@ -322,8 +334,9 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
         <div class="row">
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
+          <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-4 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-5 · обновлено 06.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -333,6 +346,7 @@ body.narrow #loading .fs-hint{display:block;}
           <div class="settings-row" id="row-sound"><span>🎵 Звук</span><b id="set-sound">ВКЛ</b></div>
           <div class="settings-row" id="row-auto"><span>⛏ Автобур</span><b id="set-auto">ВКЛ</b></div>
           <div class="settings-row" id="row-fullscreen"><span>📱 Полный экран</span><b id="set-fullscreen">ВКЛ</b></div>
+          <div class="settings-row" id="row-lefty"><span>🤏 Режим левши</span><b id="set-lefty">ВЫКЛ</b></div>
           <div class="settings-row disabled"><span>📲 Устройство</span><b id="set-device">—</b></div>
         </div>
         <div class="settings-note">
@@ -340,13 +354,34 @@ body.narrow #loading .fs-hint{display:block;}
           Движение: <kbd>←</kbd><kbd>→</kbd> или <kbd>A</kbd><kbd>D</kbd> или мышь.<br>
           Турбо: <kbd>ПРОБЕЛ</kbd> · Пауза: <kbd>ESC</kbd> · Музыка: <kbd>M</kbd> · Рестарт: <kbd>R</kbd>.<br>
           <b>НА ТЕЛЕФОНЕ</b><br>
-          ◀ ▶ — движение · БУР — турбо · II — пауза.<br>
-          Вести игрока можно пальцем прямо по полю.
+          ◀ ▶ — джойстик · БУР — турбо · II — пауза.<br>
+          Режим левши меняет стороны кнопок.
         </div>
         <div class="row">
           <button class="ui sm" id="btn-fullscreen-now">⛶ НА ВЕСЬ ЭКРАН</button>
           <button class="ui sm ghost" id="btn-back-settings">НАЗАД</button>
         </div>
+      </div>
+
+      <!-- ПРОФИЛЬ -->
+      <div id="screen-profile" class="screen">
+        <h1 class="big"><span>АККАУНТ ИГРОКА</span>ПРОФИЛЬ</h1>
+        <div class="settings-box">
+          <div class="settings-row"><span>Глубина рекорд</span><b id="prof-depth">0 м</b></div>
+          <div class="settings-row"><span>Всего очков</span><b id="prof-score">0</b></div>
+          <div class="settings-row"><span>Монет</span><b id="prof-coins">0</b></div>
+          <div class="settings-row"><span>Партий сыграно</span><b id="prof-runs">0</b></div>
+          <div class="settings-row"><span>Достижений</span><b id="prof-ach">0/8</b></div>
+          <div class="settings-row"><span>Версия</span><b id="prof-vers">0.1</b></div>
+        </div>
+        <div class="settings-note" style="text-align:center;">
+          Профиль хранится в браузере. Выгрузи его в текстовый файл, чтобы сохранить прогресс или перенести на другое устройство.
+        </div>
+        <div class="row">
+          <button class="ui sm" id="btn-export">⬇ ЭКСПОРТ В .TXT</button>
+          <button class="ui sm ghost" id="btn-import">⬆ ИМПОРТ</button>
+        </div>
+        <button class="ui sm ghost" id="btn-back-profile">НАЗАД</button>
       </div>
 
       <!-- МАГАЗИН -->
@@ -494,11 +529,11 @@ const ACHIEVEMENTS=[
 ];
 
 /* ---------- сохранение ---------- */
-const K={best:'glubina4_best',coins:'glubina4_coins',up:'glubina4_up',leaders:'glubina4_leaders',ach:'glubina4_ach',stats:'glubina4_stats',sound:'glubina4_sound',auto:'glubina4_auto',fullscreen:'glubina4_fullscreen'};
+const K={best:'glubina4_best',coins:'glubina4_coins',up:'glubina4_up',leaders:'glubina4_leaders',ach:'glubina4_ach',stats:'glubina4_stats',sound:'glubina4_sound',music:'glubina4_music',auto:'glubina4_auto',fullscreen:'glubina4_fullscreen',lefty:'glubina4_lefty'};
 function load(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function loadAll(){
-  soundOn=load(K.sound,true);autoDrill=load(K.auto,true);
+  soundOn=load(K.sound,true);musicOn=load(K.music,true);autoDrill=load(K.auto,true);
   stats=Object.assign(stats,load(K.stats,{}));
   coins=load(K.coins,0);
   up=Object.assign(up,load(K.up,{}));
@@ -832,10 +867,10 @@ function update(){
   if(player.x<minX){player.x=minX;player.vx*=-.5;}
   if(player.x>maxX){player.x=maxX;player.vx*=-.5;}
 
-  // бурение: автобур + турбо по удержанию
-  const hold=input.Space||input[' ']||input.drilling||input.KeyB;
+  // бурение: автобур всегда; турбо — двойным пробелом (или кнопкой БУР на телефоне)
+  const hold=input.Space||input[' ']||input.drilling||input.KeyB||input.turboBtn;
   const drilling=autoDrill||hold;
-  const turbo=autoDrill&&hold;
+  const turbo=turboKey&&drilling;
   const depthBoost=1+Math.min(.6,depth/5000);
   const speed=drilling?BASE_SPEED*(1.1+up.drill*.12)*depthBoost*(turbo?1.55:1):BASE_SPEED*depthBoost;
   cameraY+=speed;
@@ -985,7 +1020,7 @@ function renderHUD(){
     $('hud-ticker').textContent='▸ '+tickerText;
     $('hud-ticker').style.color='#ffd23d';
   }else{
-    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span>';
+    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span>';
     $('hud-ticker').style.color='';
   }
 }
@@ -1097,7 +1132,7 @@ function startGame(){
   cameraY=0;score=0;depth=0;frame=0;
   maxHp=maxHpCalc();hp=maxHp;maxFuel=maxFuelCalc();fuel=maxFuel;
   invuln=0;shieldTime=0;hurtFlash=0;shake=0;combo=1;comboTimer=0;lastMilestone=0;
-  nearMissFlash=0;recordFlash=0;fuelWarned=false;
+  nearMissFlash=0;recordFlash=0;fuelWarned=false;turboKey=false;lastSpaceTap=0;
   blocks.length=0;hazards.length=0;ores.length=0;powerups.length=0;particles.length=0;floats.length=0;
   runStats={drilled:0,collected:{coal:0,gold:0,diamond:0,fuel:0},worms:0,nearMisses:0,maxCombo:1};
   missions=genMissions();
@@ -1173,14 +1208,24 @@ function setKey(e,val){
   if(e.code)input[e.code]=val;
   if(e.key){input[e.key]=val;input[e.key.toLowerCase()]=val;}
 }
+let turboKey=false,lastSpaceTap=0;
 window.addEventListener('keydown',e=>{
+  // двойной пробел = турбо
+  if((e.code==='Space'||e.key===' ')&&!e.repeat){
+    const now=performance.now();
+    if(now-lastSpaceTap<320){turboKey=true;}
+    lastSpaceTap=now;
+  }
   setKey(e,true);
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].includes(e.code)||e.key===' ')e.preventDefault();
   if(e.code==='Escape'||e.code==='KeyP')togglePause();
   if(e.code==='KeyM'){musicOn=!musicOn;if(musicOn)startMusic();else stopMusic();toast('МУЗЫКА: '+(musicOn?'ВКЛ':'ВЫКЛ'));}
   if(e.code==='KeyR'&&(state==='PLAY'||state==='GAMEOVER'||state==='PAUSE'))startGame();
 },true);
-window.addEventListener('keyup',e=>setKey(e,false),true);
+window.addEventListener('keyup',e=>{
+  if(e.code==='Space'||e.key===' '){turboKey=false;}
+  setKey(e,false);
+},true);
 window.addEventListener('blur',()=>{for(const k in input)input[k]=false;});
 
 let pointerTargetX=null,pointerActive=false;
@@ -1201,6 +1246,12 @@ function press(code,key,el){
   el.addEventListener('touchcancel',off,{passive:false});
   el.addEventListener('mousedown',on);el.addEventListener('mouseup',off);el.addEventListener('mouseleave',off);
 }
+
+// джойстик и кнопка бура на телефоне
+press('ArrowLeft','a',$('btn-left'));
+press('ArrowRight','d',$('btn-right'));
+// кнопка БУР: нажатие = турбо (бурение уже авто, поэтому держи для турбо)
+press('Space',' ',$('btn-drill'));
 
 document.body.addEventListener('click',()=>{ensureAudio();if(soundOn)startMusic();$('game').focus();});
 
@@ -1242,6 +1293,8 @@ function loop(){
 /* ---------- определение устройства ---------- */
 const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
 let fullscreenOn=load(K.fullscreen,isMobile); // по умолчанию включён на телефоне
+let leftyOn=load(K.lefty,false);
+function applyLefty(){document.body.classList.toggle('lefty',leftyOn);$('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';}
 function applyFullscreen(){
   if(!isMobile)return;
   const el=document.documentElement;
@@ -1311,6 +1364,90 @@ $('hud-missions').textContent='Нажми «Начать спуск»';
 $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';
 $('btn-settings').onclick=()=>{sfx('menu');openSettings();};
 $('btn-back-settings').onclick=()=>{sfx('menu');showScreen('screen-menu');};
+$('btn-profile').onclick=()=>{sfx('menu');openProfile();};
+$('btn-back-profile').onclick=()=>{sfx('menu');showScreen('screen-menu');};
+$('btn-export').onclick=()=>{exportProfile();sfx('buy');};
+$('btn-import').onclick=()=>{importProfile();sfx('menu');};
+
+function openProfile(){
+  state='PROFILE';showScreen('screen-profile');setPlaying(false);
+  $('prof-depth').textContent=stats.bestDepth+' м';
+  $('prof-score').textContent=stats.bestScore||0;
+  $('prof-coins').textContent=coins;
+  $('prof-runs').textContent=stats.totalRuns||0;
+  const got=Object.values(achievements).filter(Boolean).length;
+  $('prof-ach').textContent=got+'/'+ACHIEVEMENTS.length;
+  const v=(typeof versionString!=='undefined')?versionString:'0.1';
+  $('prof-vers').textContent=v;
+}
+function profileText(){
+  const got=ACHIEVEMENTS.filter(a=>achievements[a.id]).map(a=>'[✓] '+a.name).join('\n')||'[ ] нет';
+  const missed=ACHIEVEMENTS.filter(a=>!achievements[a.id]).map(a=>'[ ] '+a.name).join('\n');
+  return '═══════════════════════════════════\n'+
+    '  ПРОФИЛЬ ИГРОКА — RiseSunet\n  Игра: Глубина\n'+
+    '═══════════════════════════════════\n\n'+
+    '[*] ВЕРСИЯ: '+(typeof versionString!=='undefined'?versionString:'0.1')+'\n\n'+
+    '--- ПРОГРЕСС ---\n'+
+    'Глубина рекорд: '+(stats.bestDepth||0)+' м\n'+
+    'Лучший счёт: '+(stats.bestScore||0)+'\n'+
+    'Монет: '+coins+'\n'+
+    'Партий сыграно: '+(stats.totalRuns||0)+'\n\n'+
+    '--- ДОСТИЖЕНИЯ ---\n'+got+'\n'+(missed?missed+'\n':'')+'\n'+
+    '--- НАСТРОЙКИ ---\n'+
+    'Звук: '+(soundOn?'ВКЛ':'ВЫКЛ')+'\n'+
+    'Музыка: '+(musicOn?'ВКЛ':'ВЫКЛ')+'\n'+
+    'Автобур: '+(autoDrill?'ВКЛ':'ВЫКЛ')+'\n'+
+    'Полный экран: '+(fullscreenOn?'ВКЛ':'ВЫКЛ')+'\n'+
+    'Режим левши: '+(leftyOn?'ВКЛ':'ВЫКЛ')+'\n\n'+
+    '--- УЛУЧШЕНИЯ ---\n'+
+    'Бур: '+(up.drill||1)+'/5\n'+
+    'Бак: '+(up.tank||0)+'/5\n'+
+    'Магнит: '+(up.magnet||0)+'/3\n'+
+    'Броня: '+(up.armor||0)+'/3\n'+
+    'Экономия: '+(up.efficiency||0)+'/5\n'+
+    'Удача: '+(up.luck||0)+'/3\n\n'+
+    '--- СТАТИСТИКА ---\n'+
+    'Алмазов собрано: '+(stats.totalDiamonds||0)+'\n'+
+    'Червей убито: '+(stats.totalWorms||0)+'\n'+
+    'Лучшее комбо: x'+(stats.bestCombo||1)+'\n\n'+
+    '═══════════════════════════════════\n';
+}
+function exportProfile(){
+  const blob=new Blob([profileText()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='профиль_RiseSunet.txt';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('Профиль сохранён в файл');
+}
+function importProfile(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='.txt,text/plain';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const t=rd.result;
+      const g=(re)=>{const m=t.match(re);return m?m[1]:null;};
+      const gd=g(/Глубина рекорд:\s*(\d+)/),gc=g(/Монет:\s*(\d+)/),gr=g(/Партий сыграно:\s*(\d+)/),gs=g(/Лучший счёт:\s*(\d+)/);
+      if(gd)stats.bestDepth=parseInt(gd);
+      if(gs)stats.bestScore=parseInt(gs);
+      if(gc)coins=parseInt(gc);
+      if(gr)stats.totalRuns=parseInt(gr);
+      const gm=g(/Звук:\s*(\S+)/),gmu=g(/Музыка:\s*(\S+)/),ga=g(/Автобур:\s*(\S+)/),gl=g(/Режим левши:\s*(\S+)/);
+      if(gm){soundOn=(gm==='ВКЛ');save(K.sound,soundOn);}
+      if(gmu){musicOn=(gmu==='ВКЛ');save(K.music,musicOn);}
+      if(ga){autoDrill=(ga==='ВКЛ');save(K.auto,autoDrill);}
+      if(gl){leftyOn=(gl==='ВКЛ');save(K.lefty,leftyOn);applyLefty();}
+      save(K.stats,stats);save(K.coins,coins);
+      openProfile();
+      toast('Профиль восстановлен');
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
 
 // строки настроек — кликабельные (и клик, и тач, т.к. touch-action:none гасит click на div)
 function bindRow(id,fn){
@@ -1327,6 +1464,7 @@ bindRow('row-sound',()=>{
 });
 bindRow('row-auto',()=>{ toggleAuto(); $('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ'; });
 bindRow('row-fullscreen',()=>{ toggleFullscreen(); $('set-fullscreen').textContent=fullscreenOn?'ВКЛ':'ВЫКЛ'; });
+bindRow('row-lefty',()=>{ leftyOn=!leftyOn;save(K.lefty,leftyOn);applyLefty();sfx('menu'); });
 
 function toggleFullscreen(){
   if(!isMobile){toast('На компьютере полноэкранный режим не нужен');return;}
@@ -1355,9 +1493,11 @@ function openSettings(){
   $('set-sound').textContent=soundOn?'ВКЛ':'ВЫКЛ';
   $('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ';
   $('set-fullscreen').textContent=fullscreenOn?'ВКЛ':'ВЫКЛ';
+  $('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';
   $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';
 }
 fit();
+applyLefty();
 showScreen('screen-menu');
 // на телефоне подсказка уже видна; попытка авто-включения (если браузер разрешит)
 if(isMobile&&fullscreenOn){

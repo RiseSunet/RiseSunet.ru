@@ -553,8 +553,7 @@ makeSprite('worm',SPR,SPR,c=>{
 });
 function oreSprite(name,base,gem,shine,vein){
   makeSprite(name,SPR,SPR,c=>{
-    // каменная матрица 30x30
-    c.fillStyle=base;c.fillRect(0,0,SPR,SPR);
+    // минерал на прозрачном фоне (без квадрата)
     c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,0,SPR,4);c.fillRect(0,0,4,SPR);
     c.fillStyle='rgba(255,255,255,.08)';c.fillRect(4,SPR-4,SPR-4,2);
     // вкрапления минерала
@@ -585,7 +584,6 @@ makeSprite('fuelcell',SPR,SPR,c=>{
 });
 // Щит — пузырь с бликом
 makeSprite('shield',SPR,SPR,c=>{
-  c.fillStyle='#0d1424';c.fillRect(0,0,SPR,SPR);
   c.fillStyle='rgba(92,225,255,.18)';
   c.beginPath();c.arc(15,16,12,0,Math.PI*2);c.fill();
   c.strokeStyle='#5ce1ff';c.lineWidth=2;
@@ -595,7 +593,6 @@ makeSprite('shield',SPR,SPR,c=>{
 });
 // Здоровье — сердечко
 makeSprite('repair',SPR,SPR,c=>{
-  c.fillStyle='#0d1424';c.fillRect(0,0,SPR,SPR);
   c.fillStyle='#5fe08a';
   // два верхних полукруга + треугольник вниз
   c.fillRect(7,7,7,7);c.fillRect(16,7,7,7);
@@ -1023,8 +1020,11 @@ function draw(){
     ctx.drawImage(sprites[h.type],h.x,sy,h.w,h.h);
     if(h.type==='lava'&&frame%30<15){ctx.fillStyle='rgba(255,77,26,.35)';ctx.fillRect(h.x,sy,h.w,h.h);}
     if(h.type==='worm'){
-      ctx.fillStyle='rgba(228,138,255,.2)';
-      ctx.fillRect(h.x-2,sy-2,h.w+4,h.h+4);
+      // мягкое свечение вместо прямоугольной подсветки
+      ctx.save();
+      ctx.shadowColor='#c48aff';ctx.shadowBlur=10;
+      ctx.drawImage(sprites[h.type],h.x,sy,h.w,h.h);
+      ctx.restore();
     }
   }
   for(const o of ores){if(o.taken)continue;const sy=o.y-cy;if(sy<-40||sy>H+40)continue;
@@ -1034,9 +1034,10 @@ function draw(){
   }
   for(const p of powerups){if(p.taken)continue;const sy=p.y-cy;if(sy<-40||sy>H+40)continue;
     const px2=p.x+(p.w-SPR)/2,py2=sy+(p.h-SPR)/2;
+    ctx.save();
+    ctx.shadowColor=p.type==='shield'?'#5ce1ff':'#5fe08a';ctx.shadowBlur=10;
     ctx.drawImage(sprites[p.type],px2,py2,SPR,SPR);
-    ctx.fillStyle=p.type==='shield'?'rgba(92,225,255,.12)':'rgba(95,224,138,.12)';
-    ctx.fillRect(p.x-3,sy-3,p.w+6,p.h+6);
+    ctx.restore();
   }
   for(const p of particles){ctx.globalAlpha=Math.max(0,p.alpha);ctx.fillStyle=p.color;ctx.fillRect(p.x-2,(p.y-cy)-2,4,4);ctx.globalAlpha=1;}
   // игрок

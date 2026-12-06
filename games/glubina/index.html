@@ -1382,7 +1382,6 @@ function loop(){
 const isMobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
 let fullscreenOn=load(K.fullscreen,isMobile); // по умолчанию включён на телефоне
 let leftyOn=load(K.lefty,false);
-let playerName=sanitizeName(load(K.name,'Игрок'));
 // мягкая цензура имени: грубые слова заменяются на ***
 const BAD_WORDS=['пидор','пидарас','хуй','хуе','хуё','пизд','ебан','ебат','ёбан','заеб','уеб','сука','мудак','член','жопа','говно','долбо','debil','дурак'];
 function sanitizeName(s){
@@ -1394,6 +1393,7 @@ function sanitizeName(s){
   out=out.replace(/\s+/g,' ').trim().slice(0,24);
   return out||'Игрок';
 }
+let playerName=sanitizeName(load(K.name,'Игрок'));
 function applyLefty(){document.body.classList.toggle('lefty',leftyOn);$('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';}
 function applyFullscreen(){
   if(!isMobile)return;

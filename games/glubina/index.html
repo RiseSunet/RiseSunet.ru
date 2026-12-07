@@ -147,16 +147,16 @@ body.narrow .hint-mobile{display:inline;}
 /* настоящий виртуальный джойстик */
 .joystick{
   position:absolute;left:20px;bottom:24px;width:112px;height:112px;
-  border:3px solid #435882;border-radius:50%;
-  background:radial-gradient(circle,rgba(30,45,75,.75),rgba(12,19,36,.85));
-  box-shadow:inset 0 0 22px rgba(0,0,0,.6),0 4px 0 #05070c;
+  border:2px solid rgba(120,150,200,.35);border-radius:50%;
+  background:radial-gradient(circle,rgba(30,45,75,.22),rgba(12,19,36,.30));
+  box-shadow:inset 0 0 18px rgba(0,0,0,.25);
   pointer-events:auto;touch-action:none;z-index:16;
 }
 .joystick .stick{
   position:absolute;left:50%;top:50%;width:48px;height:48px;
   margin:-24px 0 0 -24px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#7f96c0,#3d5076);
-  border:2px solid #a8bce0;box-shadow:0 3px 8px rgba(0,0,0,.6);
+  background:radial-gradient(circle at 35% 30%,rgba(127,150,192,.55),rgba(61,80,118,.55));
+  border:2px solid rgba(168,188,224,.55);box-shadow:0 3px 8px rgba(0,0,0,.35);
   transition:transform .05s;
 }
 .joystick .stick.active{transition:none;}
@@ -230,6 +230,14 @@ input:focus{border-color:#ffd23d;box-shadow:0 0 8px rgba(255,210,61,.35);}
 .name-input{width:100%;background:#0c1324;border:1px solid #8a6d20;border-radius:5px;
   color:#ffd23d;font-family:inherit;font-size:12px;padding:7px 9px;text-align:center;}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+/* все кнопки меню (кроме Начать спуск) — одинаковая сетка 2 колонки,
+   одинаковая ширина и высота — как у Настройки/Профиль */
+/* сетка ровно по ширине кнопки «Начать спуск» */
+.menu-grid{display:grid !important;grid-template-columns:repeat(2,1fr);
+  justify-content:center;gap:8px;width:232px;max-width:100%;margin:8px auto 0;}
+.menu-grid .ui{width:100%;height:38px;min-width:0;padding:0 4px;font-size:9px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;justify-content:center;}
 .stat-line{font-size:11px;line-height:2;color:#b8c6e4;}
 .stat-line b{color:#ffd23d;}
 .gold{color:#ffd23d;}.cyan{color:#6cf;}.red{color:#ff6b7a;}.green{color:#5fe08a;}
@@ -385,7 +393,7 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
       </div>
       <div id="msg"></div>
-      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · II — пауза</span></div>
+      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Стик вниз — старт · тап — бур · II — пауза</span></div>
 
       <div class="controls">
         <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
@@ -397,19 +405,15 @@ body.narrow #loading .fs-hint{display:block;}
         <h1 class="big"><span>АРКАДНАЯ БУРОВАЯ</span>ГЛУБИНА</h1>
         <p class="sub">Бури слой за слоем, собирай руду и уворачивайся от обвалов, лавы и червей. Как глубоко ты можешь спуститься?</p>
         <button class="ui primary" id="btn-start">НАЧАТЬ СПУСК</button>
-        <div class="row">
+        <div class="row menu-grid">
           <button class="ui sm" id="btn-shop">МАГАЗИН</button>
           <button class="ui sm" id="btn-leaders">РЕКОРДЫ</button>
-        </div>
-        <div class="row">
           <button class="ui sm" id="btn-ach">ДОСТИЖЕНИЯ</button>
           <button class="ui sm ghost" id="btn-sound">ЗВУК: ВКЛ</button>
-        </div>
-        <div class="row">
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-13 · обновлено 07.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-14 · обновлено 07.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -427,7 +431,7 @@ body.narrow #loading .fs-hint{display:block;}
           Движение: <kbd>←</kbd><kbd>→</kbd> или <kbd>A</kbd><kbd>D</kbd> или мышь.<br>
           Турбо: <kbd>ПРОБЕЛ</kbd> · Пауза: <kbd>ESC</kbd> · Музыка: <kbd>M</kbd> · Рестарт: <kbd>R</kbd>.<br>
           <b>НА ТЕЛЕФОНЕ</b><br>
-          ◀ ▶ — джойстик · БУР — турбо · II — пауза.<br>
+          Джойстик вниз — старт, вбок — направление. Тап по полю — бур, двойной — турбо.<br>
           Режим левши меняет стороны кнопок.
         </div>
         <div class="row">
@@ -601,7 +605,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-13';
+const VERSION='0.1 s-14';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -609,6 +613,8 @@ const $=id=>document.getElementById(id);
 let state='MENU';
 let soundOn=true,musicOn=true,autoDrill=true;
 let frame=0,cameraY=0,score=0,depth=0,fuel=100,maxFuel=100;
+let mapOffsetX=0; // мир сдвигается вбок, игрок остаётся по центру экрана
+let moveStarted=false; // движение стартует, когда стик потянут вниз
 let hp=3,maxHp=3,invuln=0,shieldTime=0,hurtFlash=0,shake=0;
 let combo=1,comboTimer=0,COMBO_MAX=180,lastMilestone=0,earnedCoins=0;
 let coins=0,nearMissFlash=0,recordFlash=0;
@@ -1007,24 +1013,30 @@ function update(){
   frame++;player.anim=frame%18<9?1:2;
   ensureWorldAhead();
 
-  // ввод
+  // ввод: стик вниз = старт движения; горизонталь = направление
   const left=input.ArrowLeft||input.KeyA||input.a||input['arrowleft'];
   const right=input.ArrowRight||input.KeyD||input.d||input['arrowright'];
+  if(joyY>0.35)moveStarted=true;
   if(pointerActive&&pointerTargetX!==null){
-    const desired=Math.max(12,Math.min(W-12-player.w,pointerTargetX-player.w/2));
-    player.vx=(desired-player.x)*.32;
-  }else{
-    let ax=joyX*1.15; // джойстик: плавное управление -1..1
+    // тап по полю: игрок остаётся в центре, мир сдвигается к нужной точке
+    const target=(W/2-player.w/2)-pointerTargetX;
+    player.vx+=(target-mapOffsetX)*.04;
+  }else if(moveStarted){
+    let ax=joyX*1.15;
     if(left)ax=-.95;
     if(right)ax=.95;
     if(ax!==0)player.vx+=ax;
     player.vx*=DRIFT;
     if(Math.abs(player.vx)<.03)player.vx=0;
+  }else{
+    player.vx=0;
   }
-  player.x+=player.vx;
+  // игрок ВСЕГДА по центру; карта едет в противоположную сторону
+  player.x=W/2-player.w/2;
+  mapOffsetX-=player.vx;
   const minX=12,maxX=W-12-player.w;
-  if(player.x<minX){player.x=minX;player.vx*=-.5;}
-  if(player.x>maxX){player.x=maxX;player.vx*=-.5;}
+  if(player.x<minX){player.x=minX;}
+  if(player.x>maxX){player.x=maxX;}
 
   // бурение: автобур всегда; турбо — двойным пробелом (или кнопкой БУР на телефоне)
   const hold=input.Space||input[' ']||input.drilling||input.KeyB||input.turboBtn;
@@ -1179,7 +1191,7 @@ function renderHUD(){
     $('hud-ticker').textContent='▸ '+tickerText;
     $('hud-ticker').style.color='#ffd23d';
   }else{
-    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · II — пауза</span>';
+    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Стик вниз — старт · тап — бур · II — пауза</span>';
     $('hud-ticker').style.color='';
   }
 }
@@ -1211,6 +1223,9 @@ function draw(){
       ctx.fillRect(x|0,y|0,1,20);
     }
   }
+  // мир сдвигается вбок — игрок остаётся по центру
+  ctx.save();
+  ctx.translate(mapOffsetX,0);
   for(const b of blocks){const sy=b.y-cy;if(sy<-40||sy>H+40)continue;ctx.drawImage(sprites[b.type],b.x,sy,b.w,b.h);}
   for(const h of hazards){const sy=h.y-cy;if(sy<-40||sy>H+40)continue;
     ctx.drawImage(sprites[h.type],h.x,sy,h.w,h.h);
@@ -1236,6 +1251,7 @@ function draw(){
     ctx.restore();
   }
   for(const p of particles){ctx.globalAlpha=Math.max(0,p.alpha);ctx.fillStyle=p.color;ctx.fillRect(p.x-2,(p.y-cy)-2,4,4);ctx.globalAlpha=1;}
+  ctx.restore(); // конец сдвига мира — игрок рисуется без сдвига
   // игрок
   if(invuln<=0||frame%6<3){
     ctx.save();
@@ -1287,7 +1303,7 @@ function startGame(){
   }
   for(const k in input)input[k]=false;
   input.drilling=false;pointerActive=false;
-  player.x=W/2;player.vx=0;
+  player.x=W/2;player.vx=0;mapOffsetX=0;moveStarted=false;
   cameraY=0;score=0;depth=0;frame=0;
   maxHp=maxHpCalc();hp=maxHp;maxFuel=maxFuelCalc();fuel=maxFuel;
   invuln=0;shieldTime=0;hurtFlash=0;shake=0;combo=1;comboTimer=0;lastMilestone=0;
@@ -1417,16 +1433,27 @@ window.addEventListener('keyup',e=>{
 window.addEventListener('blur',()=>{for(const k in input)input[k]=false;});
 
 let pointerTargetX=null,pointerActive=false;
-let joyX=0; // -1..1, горизонтальное положение стика джойстика
+let joyX=0,joyY=0; // -1..1, положение стика джойстика (X и Y)
 function pointerMove(e){
   if(state!=='PLAY')return;
   const r=canvas.getBoundingClientRect();
   pointerTargetX=(e.clientX-r.left)/r.width*W;pointerActive=true;
 }
-canvas.addEventListener('pointerdown',e=>{pointerMove(e);try{canvas.setPointerCapture(e.pointerId);}catch(_){}});
+let lastTapTime=0;
+canvas.addEventListener('pointerdown',e=>{
+  pointerMove(e);
+  if(state==='PLAY'){
+    const now=performance.now();
+    if(now-lastTapTime<320){turboKey=true;}
+    lastTapTime=now;
+    input.turboBtn=true;
+  }
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+});
+canvas.addEventListener('pointerup',()=>{pointerActive=false;input.turboBtn=false;});
 canvas.addEventListener('pointermove',e=>{if(pointerActive)pointerMove(e);});
 canvas.addEventListener('pointerup',()=>{pointerActive=false;});
-canvas.addEventListener('pointercancel',()=>{pointerActive=false;});
+canvas.addEventListener('pointercancel',()=>{pointerActive=false;input.turboBtn=false;});
 function press(code,key,el){
   const on=e=>{e.preventDefault();input[code]=true;if(key)input[key]=true;};
   const off=e=>{e.preventDefault();input[code]=false;if(key)input[key]=false;};
@@ -1452,9 +1479,10 @@ function press(code,key,el){
     dx=dx/len*clamped;dy=dy/len*clamped;
     stick.style.transform='translate('+dx+'px,'+dy+'px)';
     joyX=dx/radius; // -1..1
+    joyY=dy/radius; // вниз > 0 — старт движения
   }
   function release(){
-    active=false;joyX=0;
+    active=false;joyX=0;joyY=0;
     stick.classList.remove('active');
     stick.style.transform='translate(0,0)';
   }

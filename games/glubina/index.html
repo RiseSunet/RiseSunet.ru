@@ -144,25 +144,25 @@ body.narrow .hint-mobile{display:inline;}
 .controls{position:absolute;inset:0;z-index:15;pointer-events:none;}
 .controls button{pointer-events:auto;position:absolute;}
 /* Джойстик и кнопка бура — только на телефоне */
-.dpad{position:absolute;left:10px;bottom:44px;display:flex;gap:10px;pointer-events:none;z-index:16;}
-.dpad button,.btn-drill,.btn-pause{
+.dpad{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:14px;pointer-events:none;z-index:16;}
+.dpad button,.btn-pause{
   font-family:inherit;color:#dce6ff;background:rgba(18,26,46,.9);
   border:2px solid #435882;border-radius:12px;box-shadow:0 4px 0 #05070c;
   touch-action:none;
 }
 .dpad button{width:66px;height:66px;font-size:30px;line-height:1;}
-.btn-drill{
+.unused-drill{
   right:12px;bottom:44px;width:82px;height:66px;font-size:12px;font-weight:bold;
   color:#ffd23d;border-color:#9c7a24;background:rgba(60,46,10,.9);
 }
-.btn-drill.turbo{background:rgba(160,100,10,.95);box-shadow:0 4px 0 #05070c,0 0 20px rgba(255,200,60,.6);}
+.unused-drill.turbo{background:rgba(160,100,10,.95);box-shadow:0 4px 0 #05070c,0 0 20px rgba(255,200,60,.6);}
 .btn-pause{position:absolute;right:6px;top:46px;width:36px;height:30px;font-size:11px;border-radius:6px;z-index:19;padding:0;}
 .controls button:active{transform:translateY(3px);box-shadow:0 1px 0 #05070c;}
 /* режим левши: джойстик справа, бур слева */
-body.lefty .dpad{left:auto;right:10px;}
-body.lefty .btn-drill{left:12px;right:auto;}
+body.lefty .dpad{flex-direction:row-reverse;}
+body.lefty .unused-drill{left:12px;right:auto;}
 /* на компьютере джойстик и бур скрыты — там клавиатура */
-body:not(.narrow) .dpad,body:not(.narrow) .btn-drill{display:none!important;}
+body:not(.narrow) .dpad{display:none!important;}
 body:not(.playing) .controls,body:not(.playing) .controls-hint,
 body:not(.playing) .hud-wrap,body:not(.playing) #msg{display:none;}
 /* ---------- экраны ---------- */
@@ -377,14 +377,13 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
       </div>
       <div id="msg"></div>
-      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span></div>
+      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · II — пауза</span></div>
 
       <div class="controls">
         <div class="dpad" id="dpad">
           <button id="btn-left" aria-label="влево">◀</button>
           <button id="btn-right" aria-label="вправо">▶</button>
         </div>
-        <button class="btn-drill" id="btn-drill">БУР</button>
         <button class="btn-pause" id="btn-pause">II</button>
       </div>
 
@@ -405,7 +404,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-11 · обновлено 06.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-12 · обновлено 07.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -597,7 +596,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-11';
+const VERSION='0.1 s-12';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -1173,7 +1172,7 @@ function renderHUD(){
     $('hud-ticker').textContent='▸ '+tickerText;
     $('hud-ticker').style.color='#ffd23d';
   }else{
-    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · БУР — турбо · II — пауза</span>';
+    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">◀ ▶ — движение · II — пауза</span>';
     $('hud-ticker').style.color='';
   }
 }
@@ -1433,7 +1432,7 @@ function press(code,key,el){
 press('ArrowLeft','a',$('btn-left'));
 press('ArrowRight','d',$('btn-right'));
 // кнопка БУР: нажатие = турбо (бурение уже авто, поэтому держи для турбо)
-press('Space',' ',$('btn-drill'));
+
 
 document.body.addEventListener('click',e=>{
   ensureAudio();if(soundOn)startMusic();

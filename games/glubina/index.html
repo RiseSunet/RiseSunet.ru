@@ -393,7 +393,7 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
       </div>
       <div id="msg"></div>
-      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Стик вниз — старт · тап — бур · II — пауза</span></div>
+      <div class="controls-hint" id="hud-ticker"><span class="hint-desktop"><kbd>S</kbd> — вниз · <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / ЛКМ — вбок · ЛКМ/ПРОБЕЛ — бур · 2× — турбо · ESC — пауза</span><span class="hint-mobile">Стик вниз — ход · вбок — руль · тап — бур · II — пауза</span></div>
 
       <div class="controls">
         <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
@@ -428,11 +428,13 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
         <div class="settings-note">
           <b>УПРАВЛЕНИЕ НА КОМПЬЮТЕРЕ</b><br>
-          Движение: <kbd>←</kbd><kbd>→</kbd> или <kbd>A</kbd><kbd>D</kbd> или мышь.<br>
-          Турбо: <kbd>ПРОБЕЛ</kbd> · Пауза: <kbd>ESC</kbd> · Музыка: <kbd>M</kbd> · Рестарт: <kbd>R</kbd>.<br>
+          <kbd>S</kbd> — вниз (без нажатия игрок стоит).<br>
+          Вбок: <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> или зажать ЛКМ и водить мышью.<br>
+          Бур: ЛКМ или <kbd>ПРОБЕЛ</kbd> · Турбо: дважды.<br>
+          Пауза: <kbd>ESC</kbd> · Музыка: <kbd>M</kbd> · Рестарт: <kbd>R</kbd>.<br>
           <b>НА ТЕЛЕФОНЕ</b><br>
-          Джойстик вниз — старт, вбок — направление. Тап по полю — бур, двойной — турбо.<br>
-          Режим левши меняет стороны кнопок.
+          Стик вниз — идти, вбок — руль. Тап по полю — бур, двойной — турбо.<br>
+          Режим левши меняет стороны стика.
         </div>
         <div class="row">
           <button class="ui sm" id="btn-fullscreen-now">⛶ НА ВЕСЬ ЭКРАН</button>
@@ -1013,46 +1015,46 @@ function update(){
   frame++;player.anim=frame%18<9?1:2;
   ensureWorldAhead();
 
-  // ввод: стик вниз = старт движения; горизонталь = направление
+  // ДВИЖЕНИЕ ТОЛЬКО ОТ ЧЕЛОВЕКА: игрок стоит, пока не нажали S / не потянули стик вниз
   const left=input.ArrowLeft||input.KeyA||input.a||input['arrowleft'];
   const right=input.ArrowRight||input.KeyD||input.d||input['arrowright'];
-  if(joyY>0.35)moveStarted=true;
-  if(pointerActive&&pointerTargetX!==null){
-    // тап по полю: игрок остаётся в центре, мир сдвигается к нужной точке
+  // вниз: S на компе, стик вниз на телефоне
+  const descend=!!(input.s||input.S||input.KeyS||joyY>0.35);
+
+  // горизонталь: клавиши или стик; мышь — только на компьютере (на телефоне тап = бур)
+  if(!isMobile&&pointerActive&&pointerTargetX!==null){
     const target=(W/2-player.w/2)-pointerTargetX;
-    player.vx+=(target-mapOffsetX)*.04;
-  }else if(moveStarted){
+    // mapOffsetX -= vx, поэтому гоним vx к (mapOffsetX - target) — иначе петля разбегается
+    player.vx+=(mapOffsetX-target)*.08;
+    player.vx*=.8;
+  }else{
     let ax=joyX*1.15;
     if(left)ax=-.95;
     if(right)ax=.95;
     if(ax!==0)player.vx+=ax;
     player.vx*=DRIFT;
     if(Math.abs(player.vx)<.03)player.vx=0;
-  }else{
-    player.vx=0;
   }
-  // игрок ВСЕГДА по центру; карта едет в противоположную сторону
-  player.x=W/2-player.w/2;
-  mapOffsetX-=player.vx;
-  const minX=12,maxX=W-12-player.w;
-  if(player.x<minX){player.x=minX;}
-  if(player.x>maxX){player.x=maxX;}
+  player.x=W/2-player.w/2; // игрок ВСЕГДА по центру
+  mapOffsetX-=player.vx;  // карта едет в противоположную сторону
 
-  // бурение: автобур всегда; турбо — двойным пробелом (или кнопкой БУР на телефоне)
-  const hold=input.Space||input[' ']||input.drilling||input.KeyB||input.turboBtn;
-  const drilling=autoDrill||hold;
+  // вертикаль: ТОЛЬКО когда человек движет вниз
+  if(descend){
+    const depthBoost=1+Math.min(.6,depth/5000);
+    cameraY+=BASE_SPEED*(1.1+up.drill*.12)*depthBoost;
+  }
+
+  // БУРЕНИЕ: тап по полю / ЛКМ / пробел. Турбо — двойной тап/пробел.
+  const drilling=!!(input.Space||input[' ']||input.turboBtn);
   const turbo=turboKey&&drilling;
-  const depthBoost=1+Math.min(.6,depth/5000);
-  const speed=drilling?BASE_SPEED*(1.1+up.drill*.12)*depthBoost*(turbo?1.55:1):BASE_SPEED*depthBoost;
-  cameraY+=speed;
   if(drilling){
     sfx('drill');
     if(frame%(turbo?2:4)===0)drillAt(turbo);
     if(frame%10===0)spawnParticles(player.x+player.w/2,playerWorldY()+player.h+4,turbo?'#ffb02e':'#ffd23d',turbo?4:2,1.6);
   }
 
-  // топливо
-  fuel=Math.max(0,fuel-(drilling?.22:0)*drainMul()*(turbo?1.7:1));
+  // топливо тратится только при движении/буреении
+  fuel=Math.max(0,fuel-((descend?.10:0)+(drilling?.12:0))*drainMul()*(turbo?1.7:1));
   const fuelPct=fuel/maxFuel;
   if(fuelPct<.2&&!fuelWarned){fuelWarned=true;toast('ТОПЛИВО НА ИСХОДЕ!');sfx('error');}
   if(fuelPct>.35)fuelWarned=false;
@@ -1191,7 +1193,7 @@ function renderHUD(){
     $('hud-ticker').textContent='▸ '+tickerText;
     $('hud-ticker').style.color='#ffd23d';
   }else{
-    $('hud-ticker').innerHTML='<span class="hint-desktop">Движение <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / мышь · Турбо: дважды <kbd>ПРОБЕЛ</kbd> · Пауза <kbd>ESC</kbd></span><span class="hint-mobile">Стик вниз — старт · тап — бур · II — пауза</span>';
+    $('hud-ticker').innerHTML='<span class="hint-desktop"><kbd>S</kbd> — вниз · <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> / ЛКМ — вбок · ЛКМ/ПРОБЕЛ — бур · 2× — турбо · ESC — пауза</span><span class="hint-mobile">Стик вниз — ход · вбок — руль · тап — бур · II — пауза</span>';
     $('hud-ticker').style.color='';
   }
 }

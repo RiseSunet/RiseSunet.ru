@@ -373,6 +373,7 @@ body.narrow #loading .fs-hint{display:block;}
         </div>
         <div class="hud-line">
           <span class="biom-name" id="hud-biom">Поверхность</span>
+          <span id="hud-move" style="color:#ff9f1c;">■ СТОИТ</span>
           <span style="margin-left:auto;color:#5fe08a" id="hud-combo-label">x1</span>
         </div>
         <div class="combo" id="hud-combo">
@@ -421,7 +422,6 @@ body.narrow #loading .fs-hint{display:block;}
         <h1 class="big"><span>ПАРАМЕТРЫ</span>НАСТРОЙКИ</h1>
         <div class="settings-box">
           <div class="settings-row" id="row-sound"><span>🎵 Звук</span><b id="set-sound">ВКЛ</b></div>
-          <div class="settings-row" id="row-auto"><span>⛏ Автобур</span><b id="set-auto">ВКЛ</b></div>
           <div class="settings-row" id="row-fullscreen"><span>📱 Полный экран</span><b id="set-fullscreen">ВКЛ</b></div>
           <div class="settings-row" id="row-lefty"><span>🤏 Режим левши</span><b id="set-lefty">ВЫКЛ</b></div>
           <div class="settings-row disabled"><span>📲 Устройство</span><b id="set-device">—</b></div>
@@ -868,7 +868,9 @@ function ensureWorldAhead(){
 function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 function dist(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2);}
 function playerWorldY(){return cameraY+PLAY_SY;}
-function playerRect(){return{x:player.x+3,y:playerWorldY()+4,w:player.w-6,h:player.h-8};}
+// мировая X игрока: он рисуется по центру экрана, но мир сдвинут на mapOffsetX
+function worldPlayerX(){return player.x - mapOffsetX;}
+function playerRect(){return{x:worldPlayerX()+3,y:playerWorldY()+4,w:player.w-6,h:player.h-8};}
 function spawnParticles(x,y,color,count,speed=2.5){
   for(let i=0;i<count;i++)particles.push({x,y,vx:(Math.random()-.5)*speed,vy:(Math.random()-.5)*speed-1,life:35+Math.random()*20,alpha:1,color});
 }
@@ -951,7 +953,7 @@ function renderMissions(){
 /* ---------- бур ---------- */
 function drillAt(turbo){
   const py=playerWorldY();
-  const zone={x:player.x-12,y:py+8,w:player.w+24,h:player.h+34+up.drill*8+(turbo?18:0)};
+  const zone={x:worldPlayerX()-12,y:py+8,w:player.w+24,h:player.h+34+up.drill*8+(turbo?18:0)};
   let broke=false;
   for(let i=blocks.length-1;i>=0;i--){
     const b=blocks[i];
@@ -975,7 +977,7 @@ function drillAt(turbo){
 function damage(reason){
   if(invuln>0||shieldTime>0)return;
   hp--;invuln=80;hurtFlash=1;shake=15;combo=1;comboTimer=0;
-  spawnParticles(player.x+player.w/2,playerWorldY()+player.h/2,'#ff5d6c',18,3.6);
+  spawnParticles(worldPlayerX()+player.w/2,playerWorldY()+player.h/2,'#ff5d6c',18,3.6);
   sfx('hit');
   if(hp<=0)endGame(reason||'Бур разрушен');
 }
@@ -1050,7 +1052,7 @@ function update(){
   if(drilling){
     sfx('drill');
     if(frame%(turbo?2:4)===0)drillAt(turbo);
-    if(frame%10===0)spawnParticles(player.x+player.w/2,playerWorldY()+player.h+4,turbo?'#ffb02e':'#ffd23d',turbo?4:2,1.6);
+    if(frame%10===0)spawnParticles(worldPlayerX()+player.w/2,playerWorldY()+player.h+4,turbo?'#ffb02e':'#ffd23d',turbo?4:2,1.6);
   }
 
   // топливо тратится только при движении/буреении
@@ -1112,7 +1114,7 @@ function update(){
     if(!overlap&&!h.near&&Math.abs(cy)<18&&dx<48&&dx>22){
       h.near=true;runStats.nearMisses++;
       score+=4;nearMissFlash=1;
-      floats.push({x:player.x+player.w/2,y:playerWorldY()-10,t:0,text:'УКЛОНЕНИЕ +4',color:'#5ce1ff'});
+      floats.push({x:worldPlayerX()+player.w/2,y:playerWorldY()-10,t:0,text:'УКЛОНЕНИЕ +4',color:'#5ce1ff'});
       sfx('near');
     }
     if(h.y<playerWorldY()-40)h.near=false;
@@ -1154,6 +1156,8 @@ let fuelWarned=false;
 function renderHUD(){
   const biom=getBiom(depth);
   $('hud-depth').textContent=depth;
+  $('hud-move').textContent=descend?'▶ ХОД':'■ СТОИТ';
+  $('hud-move').style.color=descend?'#5fe08a':'#ff9f1c';
   $('hud-score').textContent=score;
   $('hud-hp').textContent='♥'.repeat(hp)+'♡'.repeat(Math.max(0,maxHp-hp));
   const pct=Math.max(0,Math.round(fuel/maxFuel*100));
@@ -1267,7 +1271,7 @@ function draw(){
     ctx.save();ctx.strokeStyle='rgba(92,225,255,'+(.45+Math.sin(frame*.2)*.25)+')';
     ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x+11,PLAY_SY+15,21,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
-  for(const f of floats){ctx.fillStyle=f.color;ctx.font='bold 10px "PressStart",monospace';ctx.textAlign='center';ctx.fillText(f.text,f.x,f.y-cy-f.t);ctx.textAlign='start';}
+  for(const f of floats){ctx.fillStyle=f.color;ctx.font='bold 10px "PressStart",monospace';ctx.textAlign='center';ctx.fillText(f.text,f.x+mapOffsetX,f.y-cy-f.t);ctx.textAlign='start';}
   // виньетка
   const g=ctx.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.75);
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');
@@ -1373,7 +1377,6 @@ function renderAch(){
 function toggleAuto(){
   autoDrill=!autoDrill;save(K.auto,autoDrill);
   $('btn-auto').textContent='АВТОБУР: '+(autoDrill?'ВКЛ':'ВЫКЛ');
-  if($('set-auto'))$('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ';
   setPlaying(state==='PLAY'||state==='PAUSE');
   toast('АВТОБУР '+(autoDrill?'ВКЛ — не нужно держать пробел':'ВЫКЛ — удерживай пробел'));
   sfx('menu');
@@ -1793,7 +1796,6 @@ bindRow('row-sound',()=>{
   $('btn-sound').textContent='ЗВУК: '+(soundOn?'ВКЛ':'ВЫКЛ');
   sfx('menu');
 });
-bindRow('row-auto',()=>{ toggleAuto(); $('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ'; });
 bindRow('row-fullscreen',()=>{ toggleFullscreen(); $('set-fullscreen').textContent=fullscreenOn?'ВКЛ':'ВЫКЛ'; });
 bindRow('row-lefty',()=>{ leftyOn=!leftyOn;save(K.lefty,leftyOn);applyLefty();sfx('menu'); });
 
@@ -1875,7 +1877,6 @@ function confirmReset(){
 function openSettings(){
   state='SETTINGS';showScreen('screen-settings');setPlaying(false);
   $('set-sound').textContent=soundOn?'ВКЛ':'ВЫКЛ';
-  $('set-auto').textContent=autoDrill?'ВКЛ':'ВЫКЛ';
   $('set-fullscreen').textContent=fullscreenOn?'ВКЛ':'ВЫКЛ';
   $('set-lefty').textContent=leftyOn?'ВКЛ':'ВЫКЛ';
   $('set-device').textContent=isMobile?'ТЕЛЕФОН':'КОМПЬЮТЕР';

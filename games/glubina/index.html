@@ -616,6 +616,7 @@ let state='MENU';
 let soundOn=true,musicOn=true,autoDrill=true;
 let frame=0,cameraY=0,score=0,depth=0,fuel=100,maxFuel=100;
 let mapOffsetX=0; // мир сдвигается вбок, игрок остаётся по центру экрана
+let descend=false; // идёт ли игрок вниз (для индикатора в renderHUD)
 let moveStarted=false; // движение стартует, когда стик потянут вниз
 let hp=3,maxHp=3,invuln=0,shieldTime=0,hurtFlash=0,shake=0;
 let combo=1,comboTimer=0,COMBO_MAX=180,lastMilestone=0,earnedCoins=0;
@@ -1021,7 +1022,7 @@ function update(){
   const left=input.ArrowLeft||input.KeyA||input.a||input['arrowleft'];
   const right=input.ArrowRight||input.KeyD||input.d||input['arrowright'];
   // вниз: S на компе, стик вниз на телефоне
-  const descend=!!(input.s||input.S||input.KeyS||joyY>0.35);
+  descend=!!(input.s||input.S||input.KeyS||joyY>0.35);
 
   // горизонталь: клавиши или стик; мышь — только на компьютере (на телефоне тап = бур)
   if(!isMobile&&pointerActive&&pointerTargetX!==null){

@@ -414,7 +414,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-14 · обновлено 07.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-15 · обновлено 08.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -607,7 +607,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-14';
+const VERSION='0.1 s-15';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -1040,6 +1040,10 @@ function update(){
   }
   player.x=W/2-player.w/2; // игрок ВСЕГДА по центру
   mapOffsetX-=player.vx;  // карта едет в противоположную сторону
+  // руль ограничен шириной шахты: иначе мир уезжает за экран и поле становится пустым
+  const sideLimit=W/2-player.w/2-14;
+  if(mapOffsetX>sideLimit){mapOffsetX=sideLimit;player.vx=0;}
+  else if(mapOffsetX<-sideLimit){mapOffsetX=-sideLimit;player.vx=0;}
 
   // вертикаль: ТОЛЬКО когда человек движет вниз
   if(descend){

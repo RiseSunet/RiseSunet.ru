@@ -414,7 +414,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-15 · обновлено 08.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-16 · обновлено 09.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -496,7 +496,7 @@ body.narrow #loading .fs-hint{display:block;}
           <div class="settings-row slider-row"><span>🪙 Монеты</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-coins" type="range" min="0" max="100000" step="100" value="0"><input class="cheat-input short" id="ch-coins-val" type="number" min="0" value="0"></div></div>
           <div class="settings-row slider-row"><span>🎮 Партий</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-runs" type="range" min="0" max="1000" step="1" value="0"><input class="cheat-input short" id="ch-runs-val" type="number" min="0" value="0"></div></div>
           <div class="settings-row"><span>★ Достижения</span><button class="ui sm" id="ch-ach-open">ВЫБРАТЬ</button></div>
-          <div class="settings-row slider-row"><span>⛏ Бур (1-5)</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-drill" type="range" min="1" max="5" step="1" value="1"><input class="cheat-input short" id="ch-drill-val" type="number" min="1" max="5" value="1"></div></div>
+          <div class="settings-row slider-row"><span>⛏ Бур (0-5)</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-drill" type="range" min="0" max="5" step="1" value="0"><input class="cheat-input short" id="ch-drill-val" type="number" min="0" max="5" value="0"></div></div>
           <div class="settings-row slider-row"><span>⛽ Топливо %</span><div style="display:flex;gap:6px;align-items:center;width:100%;"><input class="cheat-slider" id="ch-fuel" type="range" min="0" max="100" step="1" value="100"><input class="cheat-input short" id="ch-fuel-val" type="number" min="0" max="100" value="100"></div></div>
         </div>
         <div class="row">
@@ -607,7 +607,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-15';
+const VERSION='0.1 s-16';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
@@ -622,7 +622,7 @@ let hp=3,maxHp=3,invuln=0,shieldTime=0,hurtFlash=0,shake=0;
 let combo=1,comboTimer=0,COMBO_MAX=180,lastMilestone=0,earnedCoins=0;
 let coins=0,nearMissFlash=0,recordFlash=0;
 let tickerTimer=0,tickerText='';
-let up={drill:1,tank:0,magnet:0,armor:0,efficiency:0,luck:0};
+let up={drill:0,tank:0,magnet:0,armor:0,efficiency:0,luck:0};
 let stats={bestDepth:0,totalRuns:0,totalDiamonds:0,totalWorms:0,bestCombo:1,bestScore:0};
 let achievements={},leaders=[],missions=[],runStats=null;
 let nextSpawnY=0;
@@ -643,7 +643,7 @@ function getBiom(d){for(const b of BIOMES)if(d>=b.from&&d<b.to)return b;return B
 
 /* ---------- магазин ---------- */
 const SHOP=[
-  {key:'drill',name:'БУР',max:5,costs:[60,180,450,1000,2200],desc:l=>'скорость бура +'+(l*12)+'%'},
+  {key:'drill',name:'БУР',max:5,costs:[60,180,450,1000,2200],desc:l=>'скорость бура +'+((l+1)*12)+'%'},
   {key:'tank',name:'БАК',max:5,costs:[50,150,400,900,1800],desc:l=>'+'+(l*35)+' топлива'},
   {key:'magnet',name:'МАГНИТ',max:3,costs:[200,600,1200],desc:l=>'радиус сбора '+l},
   {key:'armor',name:'БРОНЯ',max:3,costs:[300,800,1600],desc:l=>'+'+l+' сердца'},
@@ -842,8 +842,10 @@ function pickOre(){
 
 /* ---------- генерация ---------- */
 function spawnColumnAt(wy,safeX,safeW){
+  // мир бесконечен по горизонтали: новые колонки появляются вокруг текущей позиции игрока
+  const baseX=Math.floor(worldPlayerX()/W)*W;
   const biom=getBiom(wy),colW=W/COLS,col=Math.floor(Math.random()*COLS);
-  const cx=col*colW+colW/2,r=Math.random();
+  const cx=baseX+col*colW+colW/2,r=Math.random();
   const inSafe=safeX!==undefined&&(cx+TILE/2>safeX&&cx-TILE/2<safeX+safeW);
   if(!inSafe&&r<.11&&biom.hazard!=='none'){
     const worm=(depth>1000&&Math.random()<.3)||biom.hazard==='worm';
@@ -856,7 +858,7 @@ function spawnColumnAt(wy,safeX,safeW){
     powerups.push({x:cx-TILE/2,y:wy-TILE,w:TILE,h:TILE,type,taken:false});
   }
   for(let i=0;i<3;i++){
-    const bx=col*colW+Math.random()*(colW-TILE);
+    const bx=baseX+col*colW+Math.random()*(colW-TILE);
     blocks.push({x:bx,y:wy+Math.random()*50-25,w:TILE,h:TILE,type:biom.block});
   }
 }
@@ -954,12 +956,12 @@ function renderMissions(){
 /* ---------- бур ---------- */
 function drillAt(turbo){
   const py=playerWorldY();
-  const zone={x:worldPlayerX()-12,y:py+8,w:player.w+24,h:player.h+34+up.drill*8+(turbo?18:0)};
+  const zone={x:worldPlayerX()-12,y:py+8,w:player.w+24,h:player.h+34+(up.drill+1)*8+(turbo?18:0)};
   let broke=false;
   for(let i=blocks.length-1;i>=0;i--){
     const b=blocks[i];
     if(rectsOverlap(zone,b)){
-      blocks.splice(i,1);score+=1+up.drill;runStats.drilled++;
+      blocks.splice(i,1);score+=2+up.drill;runStats.drilled++;
       spawnParticles(b.x+b.w/2,b.y+b.h/2,'#b8c4d8',4,1.8);broke=true;
     }
   }
@@ -1028,7 +1030,10 @@ function update(){
   if(!isMobile&&pointerActive&&pointerTargetX!==null){
     const target=(W/2-player.w/2)-pointerTargetX;
     // mapOffsetX -= vx, поэтому гоним vx к (mapOffsetX - target) — иначе петля разбегается
-    player.vx+=(mapOffsetX-target)*.08;
+    // мир бесконечен: берём кратчайшее расстояние, иначе после долгого руля мышь дёрнет игрока на тысячи пикселей
+    let diff=mapOffsetX-target;
+    diff=((diff+W/2)%W+W)%W-W/2;
+    player.vx+=diff*.08;
     player.vx*=.8;
   }else{
     let ax=joyX*1.15;
@@ -1040,15 +1045,11 @@ function update(){
   }
   player.x=W/2-player.w/2; // игрок ВСЕГДА по центру
   mapOffsetX-=player.vx;  // карта едет в противоположную сторону
-  // руль ограничен шириной шахты: иначе мир уезжает за экран и поле становится пустым
-  const sideLimit=W/2-player.w/2-14;
-  if(mapOffsetX>sideLimit){mapOffsetX=sideLimit;player.vx=0;}
-  else if(mapOffsetX<-sideLimit){mapOffsetX=-sideLimit;player.vx=0;}
 
   // вертикаль: ТОЛЬКО когда человек движет вниз
   if(descend){
     const depthBoost=1+Math.min(.6,depth/5000);
-    cameraY+=BASE_SPEED*(1.1+up.drill*.12)*depthBoost;
+    cameraY+=BASE_SPEED*(1.1+(up.drill+1)*.12)*depthBoost;
   }
 
   // БУРЕНИЕ: тап по полю / ЛКМ / пробел. Турбо — двойной тап/пробел.
@@ -1060,7 +1061,7 @@ function update(){
     if(frame%10===0)spawnParticles(worldPlayerX()+player.w/2,playerWorldY()+player.h+4,turbo?'#ffb02e':'#ffd23d',turbo?4:2,1.6);
   }
 
-  // топливо тратится только при движении/буреении
+  // топливо тратится и на спуск, и на бурение
   fuel=Math.max(0,fuel-((descend?.10:0)+(drilling?.12:0))*drainMul()*(turbo?1.7:1));
   const fuelPct=fuel/maxFuel;
   if(fuelPct<.2&&!fuelWarned){fuelWarned=true;toast('ТОПЛИВО НА ИСХОДЕ!');sfx('error');}
@@ -1351,7 +1352,7 @@ function renderShop(){
     const card=document.createElement('div');
     card.style.cssText='display:flex;flex-direction:column;gap:5px;background:rgba(10,16,30,.8);border:1px solid #243154;border-radius:6px;padding:8px;';
     const name=document.createElement('div');
-    name.innerHTML='<span style="color:#cfe0ff">'+s.name+'</span> <span style="color:#5fe08a">'+(lvl+1)+'/'+s.max+'</span><br><span style="color:#7f90b0;font-size:8px">'+s.desc(lvl+1)+'</span>';
+    name.innerHTML='<span style="color:#cfe0ff">'+s.name+'</span> <span style="color:#5fe08a">'+lvl+'/'+s.max+'</span><br><span style="color:#7f90b0;font-size:8px">'+s.desc(lvl)+'</span>';
     const btn=document.createElement('button');btn.className='ui sm upg';
     if(lvl>=s.max){btn.textContent='МАКС';btn.disabled=true;btn.classList.add('ghost');}
     else{
@@ -1693,7 +1694,7 @@ $('ch-apply').onclick=()=>{
   stats.bestScore=num('score');
   stats.totalRuns=num('runs');
   coins=num('coins');
-  up.drill=Math.min(5,Math.max(1,parseInt($('ch-drill-val').value)||1));
+  up.drill=Math.min(5,Math.max(0,parseInt($('ch-drill-val').value)||0));
   // достижения берём из выбранных в окне выбора
   const picked=window._achPicked||{};
   ACHIEVEMENTS.forEach(a=>achievements[a.id]=!!picked[a.id]);
@@ -1738,7 +1739,7 @@ function profileText(){
     'Полный экран: '+(fullscreenOn?'ВКЛ':'ВЫКЛ')+'\n'+
     'Режим левши: '+(leftyOn?'ВКЛ':'ВЫКЛ')+'\n\n'+
     '--- УЛУЧШЕНИЯ ---\n'+
-    'Бур: '+(up.drill||1)+'/5\n'+
+    'Бур: '+up.drill+'/5\n'+
     'Бак: '+(up.tank||0)+'/5\n'+
     'Магнит: '+(up.magnet||0)+'/3\n'+
     'Броня: '+(up.armor||0)+'/3\n'+
@@ -1853,8 +1854,9 @@ function cheatEditor(){
   $('ch-score').value=stats.bestScore||0;
   $('ch-coins').value=coins;
   $('ch-runs').value=stats.totalRuns||0;
-  $('ch-drill').value=up.drill||1;
+  $('ch-drill').value=up.drill;
   $('ch-fuel').value=Math.round(fuel/maxFuel*100);
+  syncSliderLabels();
   sfx('reward');
   toast('РЕДАКТОР ПРОФИЛЯ ОТКРЫТ');
 }
@@ -1868,7 +1870,7 @@ function cheatReset(){
   Object.values(K).forEach(k=>localStorage.removeItem(k));
   playerName='Игрок';coins=0;
   stats={bestDepth:0,totalRuns:0,totalDiamonds:0,totalWorms:0,bestCombo:1,bestScore:0};
-  achievements={};up={drill:1,tank:0,magnet:0,armor:0,efficiency:0,luck:0};
+  achievements={};up={drill:0,tank:0,magnet:0,armor:0,efficiency:0,luck:0};
   leaders=[];soundOn=true;musicOn=true;autoDrill=true;fullscreenOn=isMobile;leftyOn=false;
   maxHp=maxHpCalc();maxFuel=maxFuelCalc();fuel=maxFuel;
   // явно записываем сброшенные значения, иначе старый бур может воскреснуть из кэша

@@ -2,6 +2,19 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a?a.parentNode.insertBefore(k,a):e.head.appendChild(k)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115004126', 'ym');
+
+    ym(115004126, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115004126" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ГЛУБИНА 0.1 — аркадная буровая</title>
 <style>
@@ -414,7 +427,7 @@ body.narrow #loading .fs-hint{display:block;}
           <button class="ui sm ghost" id="btn-settings">⚙ НАСТРОЙКИ</button>
           <button class="ui sm ghost" id="btn-profile">👤 ПРОФИЛЬ</button>
         </div>
-        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-16 · обновлено 09.12.2026</span></div>
+        <div class="bottom-hint">Лучший спуск: <span id="best-depth">0</span> м · Монет: <span id="menu-coins" class="gold">0</span><br><span style="color:#ffd23d;font-size:12px;font-weight:bold;">★ ВЕРСИЯ 0.1 s-17 · обновлено 10.12.2026</span></div>
       </div>
 
       <!-- НАСТРОЙКИ -->
@@ -607,7 +620,7 @@ const canvas=document.getElementById('game');
 const ctx=canvas.getContext('2d',{alpha:false});
 const W=336,H=560,PLAY_SY=280;
 const COLS=6,TILE=24,SPR=30;
-const VERSION='0.1 s-16';
+const VERSION='0.1 s-17';
 const BASE_SPEED=2.0,DRIFT=0.85;
 const $=id=>document.getElementById(id);
 
